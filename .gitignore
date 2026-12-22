@@ -1,0 +1,10 @@
+# Generated/binary artifacts (regenerable via scripts/)
+artifacts/
+unsloth_compiled_cache/
+
+# Python
+__pycache__/
+*.pyc
+
+# Misc
+.DS_Store
