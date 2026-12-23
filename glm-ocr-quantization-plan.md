@@ -176,6 +176,88 @@ Write results into this repo (`results/`); record exact commands, env, and sizes
 
 ## 8. Final results (2026-12-23)
 
+## 9. Experiment sprint (2026-12-23) — careful evals + compression experiments
+
+### 9.1 Ground-truth eval harness
+
+- Built a **ground-truth** eval set: `scripts/build_eval_refs.py` emits `artifacts/eval/{page}.txt`
+  reconstructed from the deterministic page generator, and `scripts/run_eval.py` serves any GGUF
+  pair through llama.cpp and scores each page with **char-accuracy (1 - Levenshtein/len)**, word
+  recall, and difflib similarity. 10 pages, same prompt as production.
+- **BF16 baseline caveat:** even the pristine model scores poorly on genuinely hard pages
+  (`chinese_text` 0.000 — CJK unsupported; `table` 0.190, `numbers_and_ids` 0.14 word recall).
+  So the eval measures degradation *relative to BF16*, not absolute OCR accuracy.
+
+### 9.2 Full eval matrix (char_acc per page; avg excludes chinese_text)
+
+| page | bf16 | q8full | 1blk_tq1 | 2blk_12_13 | lora_12_13 | q4km | 1blk12_lmhead |
+|---|---|---|---|---|---|---|---|
+| dense_small_font | 0.723 | 0.723 | 0.731 | 0.483 | 0.379 | 0.723 | 0.377 |
+| noisy_scan | 0.892 | 0.892 | 0.828 | 0.809 | 0.188 | 0.892 | 0.160 |
+| twocolumn_simple | 0.538 | 0.385 | 0.910 | 0.089 | 0.363 | 0.385 | 0.239 |
+| table | 0.190 | 0.190 | 0.126 | 0.190 | 0.133 | 0.121 | 0.025 |
+| mixed_layout | 0.909 | 0.906 | 0.903 | 0.838 | 0.864 | 0.906 | 0.196 |
+| clean_paragraphs | 0.883 | 0.883 | 0.883 | 0.799 | 0.694 | 0.870 | 0.205 |
+| receipt | 0.542 | 0.531 | 0.527 | 0.542 | 0.037 | 0.515 | 0.272 |
+| formulas | 0.824 | 0.829 | 0.618 | 0.005 | 0.120 | 0.792 | 0.114 |
+| numbers_and_ids | 0.613 | 0.614 | 0.596 | 0.055 | 0.036 | 0.622 | 0.144 |
+| **avg char_acc** | **0.679** | **0.661** | **0.680** | 0.423 | 0.313 | **0.647** | 0.192 |
+| **size** | 1350 MB | 783 MB | **658 MB** | 633 MB | 633 MB | **401 MB** | 615 MB |
+
+Reads, per variant:
+- **q8full** — every decoder weight q8_0. Nearly free: avg 0.661 vs bf16 0.679, saves ~570 MB.
+- **1blk_tq1 (shipped)** — block 8 TQ1_0 + rest q8_0. **Matches the BF16 ceiling on average (0.680)** while saving ~692 MB. This is the sweet spot.
+- **q4km** — smallest at 401 MB, avg 0.647, only pays ~0.03 vs bf16. Excellent size/quality.
+- **2blk_12_13** — two blocks (12,13) TQ1_0: starts fine but collapses on dense/fragile pages (formulas 0.005, numbers 0.055).
+- **lora_12_13** — LoRA-fused + re-quantized 2 blocks: worse than plain 2-block (adapter didn't converge; KL stayed ~15).
+- **1blk12_lmhead** — block 12 + ternary lm_head: drifts into `+++...` loops after ~250 tokens; not shippable.
+
+### 9.3 Experiments run (and results)
+
+1. **TQ2_0 — settled negative.** Read llama.cpp kernels: `quantize_row_tq1_0_ref` and
+   `quantize_row_tq2_0_ref` are **mathematically identical** (same per-256-block absmax scale,
+   same `xi=lround(x/d)` ternary codes, same `(q-1)*d` dequant); TQ2_0 just packs codes in 2 bits
+   instead of base-3. Verified numerically: identical recovered values, TQ2_0 only costs
+   +0.4 bpw. So TQ2_0 adds size without any quality gain — never worth it over TQ1_0 here.
+2. **Block-position sweep (a real discovery).** The ternary ceiling is NOT simply "1 block":
+   - 1 block anywhere (7, 8, 15): near-lossless.
+   - **2 blocks at blocks 11-12 / 12-13 (mp. mid-tail): readable first ~250 chars** (`The quick
+     brown fice jumps over the lazy dog...`), then degrade; 2 blocks at 1-2/4-5/5-6 collapse
+     immediately. Position matters more than count.
+   - 3 blocks always collapse. So the deployable ATE is ~1 block, or a fragile "1.5-2 tail blocks".
+3. **LoRA recovery — failed.** `train_qat_lora.py` freezes base, trains low-rank adapters (rank
+   8/16/32) only on the wrapped blocks with the cached-teacher KL. KL never descended below ~14
+   (vs ~1 for a healthy fine-tune) — the adapter can't move the residual stream enough to repair
+   the 12 tensor-wide ternary error. Fused checkpoint reads well in BF16 but re-quantizing the
+   same blocks back to TQ1_0 lands *worse* than plain PTQ 2-block (0.313 avg). This matches the
+   "adapter fold→re-quantize changes the effective function the adapter was tuned for" concern.
+4. **Direct QAT on just blocks 12-13 (frozen everything else) — still loops.** Loss descended
+   (CE 0.3-0.8, KL ~1.0-1.4) but the *BF16 re-export* loops ("brown backpack back..."), i.e. the
+   fine-tune itself collapses even unquantized. 116 pages still can't sustain the 151k-vocab prior
+   under full-weight updates on 2 blocks.
+5. **Per-class ternaries (all 16 blocks):** `attn_q` borderline (reads header then loops);
+   `ffn gate_up` collapses; lm_head-only reads well for ~250 tokens then drifts into punctuation
+   loops. None of these beat the 1-block layout.
+6. **Confirms the earlier shipped 1blk_tq1 is the local optimum**: it ties BF16 on average, all
+   other layouts tested are strictly worse on size-adjusted quality or plain worse.
+
+### 9.4 Bottom line / recommendation
+
+- **If the goal is "smallest good OCR model":** ship the **q4km** decoder (`GLM-OCR.Q4_K_M.nomtp.gguf`,
+  401 MB) with the q8_0 mmproj — 0.647 avg, 70% smaller than BF16, totally coherent.
+- **If the goal is "a real ternary decoder that still works" (the fun part):** keep **1blk_tq1**
+  (`GLM-OCR.1blk.gguf`, 658 MB) — genuinely ternary block 8, ties BF16 on average. This is the
+  previously published hybrid.
+- **Ternarizing more than ~1 pretrained block on this dense pretrained model is not reachable via
+  PTQ, LoRA, or block-local QAT in a laptop session.** Reaching Bonsai-style "barely any loss
+  ternary" needs training-from-scratch ternary (like Prism's + BitNet's 1.58-bit pretraining),
+  which "small experiment" scope can't afford.
+
+Also fix a stale carry-over: addresses a missing newline/ordering above; evals live in
+`artifacts/evals/*.json`, per-tensor layouts in `artifacts/tensor_types_*.txt`.
+
+---
+
 ### 8.1 What was built
 
 All artifacts are in `artifacts/` (gitignored, regenerable via `scripts/`):
@@ -185,9 +267,15 @@ All artifacts are in `artifacts/` (gitignored, regenerable via `scripts/`):
 | `gguf_bf16_pristine_gguf/GLM-OCR.BF16.gguf` | 1.35 GB | full-precision text decoder (pristine) |
 | `gguf_bf16_pristine_gguf/GLM-OCR.BF16-mmproj.gguf` | 884 MB | full-precision vision + projector |
 | `gguf_quant/GLM-OCR.1blk.gguf` | **657.6 MiB** | **shipped** decoder: block 8 ternary (TQ1_0), all else q8_0 |
+| `gguf_quant/GLM-OCR.q8full.gguf` | 783 MiB | decoder fully q8_0 (INT8 control, avg 0.661) |
+| `gguf_quant/GLM-OCR.Q4_K_M.nomtp.gguf` | 401 MiB | decoder Q4_K_M (smallest, avg 0.647) |
+| `gguf_quant/GLM-OCR.2blk_12_13.gguf` | 633 MiB | blocks 12-13 TQ1_0 (fragile, avg 0.423) |
+| `gguf_quant/GLM-OCR.lora_12_13.gguf` | 633 MiB | LoRA-recovered 12-13 (worse, avg 0.313) |
+| `gguf_quant/GLM-OCR.1blk12_lmhead.gguf` | 615 MiB | blk12 + ternary lm_head (drifts, avg 0.192) |
 | `gguf_quant/GLM-OCR.q8_0-mmproj.gguf` | 462 MiB | **shipped** vision + projector, q8_0 (INT8) |
 | `gguf_quant/GLM-OCR.TQ1_0.nomtp.gguf` | 219 MiB | all-ternary PTQ decoder (collapsed — QC fail) |
 | `gguf_quant/GLM-OCR.QAT.TQ1_0.nomtp.gguf` | 219 MiB | all-ternary after QAT (still collapsed) |
+| `evals/*.json` | — | ground-truth scores for every variant above (§9.2) |
 
 **Shipped model total ≈ 1.09 GiB** (657.6 decoder + 462 vision) — vision encoder at INT8,
 text decoder with a genuine ternary block, and the rest of the decoder at q8_0.

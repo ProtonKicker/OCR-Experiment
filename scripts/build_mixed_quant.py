@@ -32,6 +32,8 @@ def main():
     out_path = sys.argv[2]
     keep_first = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     keep_last = int(sys.argv[4]) if len(sys.argv) > 4 else 3
+    bin_type = sys.argv[5] if len(sys.argv) > 5 else "tq1_0"
+    edge_type = sys.argv[6] if len(sys.argv) > 6 else "q8_0"
 
     reader = GGUFReader(gguf_path)
     names = [t.name for t in reader.tensors]
@@ -47,20 +49,20 @@ def main():
         if m:
             bid = int(m.group(1))
             if n.endswith(WEIGHT_SUFFIXES):
-                typ = "tq1_0" if bid in wrapped else "q8_0"
+                typ = bin_type if bid in wrapped else edge_type
             elif n.endswith(NORM_SUFFIXES):
                 typ = "q8_0"
             else:
                 continue
         elif n in ("token_embd.weight", "output.weight"):
-            typ = "q8_0"
+            typ = edge_type
         else:
             continue
         lines.append(f"^{n}$={typ}")
 
     with open(out_path, "w") as fh:
         fh.write("\n".join(lines) + "\n")
-    print(f"blocks: {sorted(block_ids)} | max={bid_max} | TQ1_0 blocks: {wrapped} | q8_0 rest")
+    print(f"blocks: {sorted(block_ids)} | max={bid_max} | {bin_type} blocks: {wrapped} | edge {edge_type}")
     print(f"wrote {len(lines)} overrides -> {out_path}")
     print(Counter(l.rsplit('=', 1)[1] for l in lines))
 
