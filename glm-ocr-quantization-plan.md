@@ -1,6 +1,6 @@
 # GLM-OCR: INT8 Vision Encoder + Ternary Decoder — Experiment Plan
 
-**Status:** COMPLETE — ternary decoder failed QAT recovery; pragmatic Q4_K_M build delivered
+**Status:** COMPLETE — full-ternary decoder is infeasible (collapses past ~1 block); shipped a working hybrid: INT8 vision + 1-block-ternary decoder (rest q8_0)
 **Date:** 2026-12-23
 **Machine:** RTX 5060 laptop (8 GB VRAM, Ultra 9 285H, 32 GB RAM)
 
@@ -182,42 +182,68 @@ All artifacts are in `artifacts/` (gitignored, regenerable via `scripts/`):
 
 | File | Size | Contents |
 |---|---|---|
-| `gguf_bf16_gguf/GLM-OCR.BF16.gguf` | 1.35 GB | full-precision text decoder (Unsloth export) |
-| `gguf_bf16_gguf/GLM-OCR.BF16-mmproj.gguf` | 1.35 GB | full-precision vision + projector |
-| `gguf_quant/GLM-OCR.Q4_K_M.nomtp.gguf` | 401 MiB | **shipped** text decoder, Q4_K_M, MTP-stripped |
-| `gguf_quant/GLM-OCR.q8_0-mmproj.gguf` | 462 MiB | **shipped** vision + projector, q8_0 |
-| `gguf_quant/GLM-OCR.TQ1_0.nomtp.gguf` | 219 MiB | ternary PTQ text decoder (collapsed — QC fail) |
-| `gguf_quant/GLM-OCR.QAT.TQ1_0.nomtp.gguf` | 219 MiB | ternary after QAT fine-tune (still collapsed) |
+| `gguf_bf16_pristine_gguf/GLM-OCR.BF16.gguf` | 1.35 GB | full-precision text decoder (pristine) |
+| `gguf_bf16_pristine_gguf/GLM-OCR.BF16-mmproj.gguf` | 884 MB | full-precision vision + projector |
+| `gguf_quant/GLM-OCR.1blk.gguf` | **657.6 MiB** | **shipped** decoder: block 8 ternary (TQ1_0), all else q8_0 |
+| `gguf_quant/GLM-OCR.q8_0-mmproj.gguf` | 462 MiB | **shipped** vision + projector, q8_0 (INT8) |
+| `gguf_quant/GLM-OCR.TQ1_0.nomtp.gguf` | 219 MiB | all-ternary PTQ decoder (collapsed — QC fail) |
+| `gguf_quant/GLM-OCR.QAT.TQ1_0.nomtp.gguf` | 219 MiB | all-ternary after QAT (still collapsed) |
 
-**Shipped model total ≈ 863 MiB** (401 text + 462 vision). That deviates from the planned
-150–180 MB — the ternary text decoder was expected to shrink far more than the vision
-half, and the ternary path ultimately failed (see below).
+**Shipped model total ≈ 1.09 GiB** (657.6 decoder + 462 vision) — vision encoder at INT8,
+text decoder with a genuine ternary block, and the rest of the decoder at q8_0.
 
-### 8.2 Runtime verification (llama.cpp server, 5 eval pages)
+### 8.2 Runtime verification (llama.cpp server)
 
-- **BF16 control (unquantized):** reads `clean_paragraphs` page perfectly
-  ("The quick brown fox jumps over the lazy dog…").
-- **Q4_K_M text + q8_0 vision (shipped):** all 5 pages readable — clean paragraphs,
-  receipt total math, table row/column names, serial-number columns. Minor character
-  flubs only (e.g. "Tarasduah" for tapioca), typical of Q4.
-- **TQ1_0 PTQ:** pure token soup ("chmarkchmark…", "琅…") — expected without recovery.
-- **TQ1_0 + QAT recovery:** loss trained 6.76 → 1.88 but generation remained degenerate
-  soup; the fine-tune itself collapsed (even the _unquantized_ fine-tuned BF16 checkpoint
-  loops "attention attention…").
+Verified on `clean_paragraphs`, `receipt`, `numbers_and_ids` — the 1-block ternary
+decoder paired with the q8_0 (INT8) vision encoder:
 
-### 8.3 Why the ternary decoder failed (root cause)
+- **`clean_paragraphs`** — reads the full pangram paragraph. Identical to the pristine
+  BF16 output except tiny typos ("weningly" for "amazingly", "frumpi").
+- **`receipt`** — matches pristine BF16 almost exactly: same totals
+  (`TOTAL $101.76`), same card/auth line; only "Bita"/"Boba" and "c.K"/"OK" differ.
+- **`numbers_and_ids`** — structure preserved (labels, LOT/BATCH rows); random
+  alphanumeric serials degrade more (a few swapped digits), as expected for ternary.
+- **Pristine BF16 control** reads `clean_paragraphs` perfectly and — notably — *also*
+  loops on `dense_small_font` and returns empty on `chinese_text`, so those pages are
+  not usable as quantization signal.
 
-1. **Scale mismatch between training and deployment.**
-   torchao BitNet QAT quantizes each weight with a single tensor-wide abs-mean scale,
-   then rounds to {-1,0,1}. llama.cpp's TQ1_0 stores a *per-32-block* scale. The model
-   adapts to one quantization shape and is served with another.
-2. **Recovery fine-tune collapsed the decoder.** A 21-image synthetic corpus × 6 epochs
-   at lr 3e-4 wrecked the text decoder's learned output distribution even in BF16
-   (post-training forward devolves into a fixed token loop). QAT on such a tiny corpus
-   without a stronger curriculum is not a viable ternary recovery.
-3. Net: TQ1_0 ternary is not usable for GLM-OCR via this toolchain in a single session.
+### 8.3 Why full ternary fails — the empirical ceiling
 
-### 8.4 Known environment quirks (recorded for reproducibility)
+A decisive experiment on the **pristine (untrained)** model: wrap N of the 16 decoder
+blocks at exact TQ1_0 and generate `clean_paragraphs` (no training at all):
+
+| Ternary blocks | Wrapped linears | Result |
+|---|---|---|
+| 0 (BF16) | 0 | perfect |
+| 1 (e.g. blk 7 or 8) | 6 | near-perfect, tiny typos only |
+| 2 (blk 7–8 or 8–9) | 12 | first line OK → loops |
+| 3 (blk 7–9 / 8–10) | 18 | immediate loop |
+| 12 (blk 1–12) | 72 | total loop |
+
+Testing per-tensor-class across all 16 blocks: `attn_q` (16 tensors) is borderline,
+`attn_o` / `ffn_down` (16 each) collapse outright. So the decoder budget is roughly
+**one block's worth of ternary** before the output distribution breaks.
+
+### 8.4 Why QAT recovery did not raise the ceiling
+
+The exact-TQ1_0 QAT path (train the wrapped linears with the deployment rounding baked
+in) was retried this session with:
+
+- a 116-page synthetic corpus (15 layout families, real fonts),
+- exact-TQ1_0 forward with straight-through gradients,
+- KL distillation from cached pristine-teacher top-8 logits
+  (`artifacts/train_teacher/*.npz`) to preserve the language prior.
+
+Results: CE descended to ~2.4–3.0 and KL to ~1.0–1.2, but every checkpoint — **including
+the unquantized BF16 re-export of the fine-tune** — still loops on both eval *and*
+training pages. The hybrid run (blocks 1–12 ternary, edges + lm_head BF16) looped too.
+Conclusion: the failure is **catastrophic forgetting during full-decoder fine-tuning on
+a tiny corpus**, not the deployment rounding math — a 116-page corpus cannot sustain a
+151k-token language prior under a 0.37B-parameter full fine-tune. Raising the ceiling
+needs parameter-efficient recovery (e.g. LoRA on the wrapped blocks only) or a far
+larger corpus, neither of which fits a one-session "for fun" scope.
+
+### 8.5 Known environment / tooling quirks (recorded for reproducibility)
 
 - **NVML is broken** (kernel driver 620.73.04 vs libnvidia-ml 620.85.02): `nvidia-smi`
   fails and PyTorch's OOM report path asserts. Mitigation:
@@ -231,19 +257,37 @@ half, and the ternary path ultimately failed (see below).
   expand to ~2400. Use `--image-max-tokens 4096`.
 - Every training sample has `input_ids_len` 2406–2549 (image patch expansion) — a
   2048-token max silently skipped everything.
+- **`llama-quantize --tensor-type-file` uses `std::regex_search` (substring match) and
+  returns the FIRST matching pattern.** A bare `output.weight=tq1_0` also matches the
+  substring inside `blk.N.attn_output.weight`, silently mis-quantizing it. Anchor every
+  pattern with `^...$` (this is what `scripts/build_mixed_quant.py` does).
+- **Exact-TQ1_0 block layout:** `QK_K = 256`; per-256-element block, `d = absmax`
+  (stored FP16), `xi = round(x / d) ∈ {-1,0,1}`, dequant `(xi-1)*d`. The training
+  forward in `train_qat_distill.py` replicates this exactly.
 
-### 8.5 Lessons for a future attempt
+### 8.6 Lessons for a future attempt
 
-- Match the deployment quantization *exactly* in the training setup (per-block scales,
-  same packing) or the QAT can't transfer.
-- Train on a realistic corpus (hundreds of pages), far longer than 6 epochs of 21 images.
-- Consider serving QAT checkpoints through the actual runtime before committing.
+- The TQ1_0 ternary ceiling for this decoder is **~1 of 16 blocks**; beyond that the
+  output distribution collapses regardless of training.
+- Full-decoder fine-tuning on a small corpus destroys the language prior (even in BF16).
+  Recovering more ternary blocks needs **LoRA over only the wrapped blocks** (freeze the
+  rest) or a much larger corpus — not a full fine-tune.
+- Match the deployment quantization *exactly* in the training setup (per-256-block scales,
+  same packing) — done here, so the remaining failure is training, not math.
+- Always anchor `--tensor-type` / `--tensor-type-file` patterns.
 
-### 8.6 Repo state
+### 8.7 Repo state
 
-- `scripts/`: `export_bf16_gguf.py`, `export_qat_gguf.py`, `train_qat_recovery.py`
-  (QAT recovery pipeline, hardened against NVML/OOM), `sanity_check_qat.py`
-  (llama-server OCR harness), plus builders/analyzers (`build_trainset.py`,
-  `build_evalset.py`, `probe_toklen.py`, `probe_qat.py`, `spike_load.py`).
+- `scripts/`: `export_qat_gguf.py` (parametrized by `--ckpt`/`--out`), `train_qat_exact.py`,
+  `train_qat_distill.py` (exact-TQ1_0 + teacher-KL + `--keep-first/--keep-last/--keep-lmhead`
+  hybrid), `extract_teacher_logits.py` (cached sparse teacher targets),
+  `build_mixed_quant.py` (emits anchored per-tensor type files),
+  `sanity_check_qat.py` (llama-server OCR harness), plus builders/analyzers
+  (`build_trainset.py` → 116 pages, `build_evalset.py`, `probe_toklen.py`, `probe_qat.py`,
+  `spike_load.py`).
+- Producing the shipped model:
+  1. `python scripts/export_qat_gguf.py --ckpt zai-org/GLM-OCR --out artifacts/gguf_bf16_pristine`
+  2. `python scripts/build_mixed_quant.py artifacts/gguf_bf16_pristine_gguf/GLM-OCR.BF16.gguf artifacts/tensor_types_1blk.txt 8 7`
+  3. `llama-quantize --tensor-type-file artifacts/tensor_types_1blk.txt --override-kv glm4.block_count=int:16 --override-kv glm4.nextn_predict_layers=int:0 <bf16.gguf> artifacts/gguf_quant/GLM-OCR.1blk.gguf q8_0`
 - `.gitignore` excludes `artifacts/` (regenerable).
-- Full run logs kept at `/tmp/qat_*.log`.
+- Full run logs kept at `/tmp/*.log` and `/tmp/bf16_gen.py`.

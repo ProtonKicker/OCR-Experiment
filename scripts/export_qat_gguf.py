@@ -5,13 +5,19 @@ Loads the local fine-tuned checkpoint (artifacts/qat_bf16), then emits
   <name>-mmproj.gguf (vision encoder + projector, BF16)
 so the text decoder can be re-quantized to TQ1_0 ternary afterwards.
 
-Usage:  python scripts/export_qat_gguf.py
+Usage:  python scripts/export_qat_gguf.py [--ckpt zai-org/GLM-OCR] [--out artifacts/gguf_bf16_pristine]
 """
-import os, time, traceback
+import os, time, traceback, argparse
 
 os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
-CKPT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "artifacts", "qat_bf16"))
-OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "artifacts", "gguf_bf16_qat"))
+AP = argparse.ArgumentParser()
+AP.add_argument("--ckpt", type=str, default=os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "artifacts", "qat_bf16")))
+AP.add_argument("--out", type=str, default=os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "artifacts", "gguf_bf16_qat")))
+args = AP.parse_args()
+CKPT = args.ckpt
+OUT = args.out
 
 try:
     from unsloth import FastVisionModel
