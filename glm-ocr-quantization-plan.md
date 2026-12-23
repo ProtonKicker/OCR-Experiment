@@ -1,6 +1,6 @@
 # GLM-OCR: INT8 Vision Encoder + Ternary Decoder — Experiment Plan
 
-**Status:** Draft / pending review
+**Status:** COMPLETE — ternary decoder failed QAT recovery; pragmatic Q4_K_M build delivered
 **Date:** 2026-12-23
 **Machine:** RTX 5060 laptop (8 GB VRAM, Ultra 9 285H, 32 GB RAM)
 
@@ -171,3 +171,79 @@ Write results into this repo (`results/`); record exact commands, env, and sizes
 1. Remote for this repo (no remote configured yet) — see git step next.
 2. Whether to attempt true TQ ternary or accept `iq1_s` as the ternary proxy (decided by llama.cpp capabilities at Phase 2).
 3. Download budget: HF model ~1.8 GB + GGUF mirror — OK to pull directly on this machine?
+
+---
+
+## 8. Final results (2026-12-23)
+
+### 8.1 What was built
+
+All artifacts are in `artifacts/` (gitignored, regenerable via `scripts/`):
+
+| File | Size | Contents |
+|---|---|---|
+| `gguf_bf16_gguf/GLM-OCR.BF16.gguf` | 1.35 GB | full-precision text decoder (Unsloth export) |
+| `gguf_bf16_gguf/GLM-OCR.BF16-mmproj.gguf` | 1.35 GB | full-precision vision + projector |
+| `gguf_quant/GLM-OCR.Q4_K_M.nomtp.gguf` | 401 MiB | **shipped** text decoder, Q4_K_M, MTP-stripped |
+| `gguf_quant/GLM-OCR.q8_0-mmproj.gguf` | 462 MiB | **shipped** vision + projector, q8_0 |
+| `gguf_quant/GLM-OCR.TQ1_0.nomtp.gguf` | 219 MiB | ternary PTQ text decoder (collapsed — QC fail) |
+| `gguf_quant/GLM-OCR.QAT.TQ1_0.nomtp.gguf` | 219 MiB | ternary after QAT fine-tune (still collapsed) |
+
+**Shipped model total ≈ 863 MiB** (401 text + 462 vision). That deviates from the planned
+150–180 MB — the ternary text decoder was expected to shrink far more than the vision
+half, and the ternary path ultimately failed (see below).
+
+### 8.2 Runtime verification (llama.cpp server, 5 eval pages)
+
+- **BF16 control (unquantized):** reads `clean_paragraphs` page perfectly
+  ("The quick brown fox jumps over the lazy dog…").
+- **Q4_K_M text + q8_0 vision (shipped):** all 5 pages readable — clean paragraphs,
+  receipt total math, table row/column names, serial-number columns. Minor character
+  flubs only (e.g. "Tarasduah" for tapioca), typical of Q4.
+- **TQ1_0 PTQ:** pure token soup ("chmarkchmark…", "琅…") — expected without recovery.
+- **TQ1_0 + QAT recovery:** loss trained 6.76 → 1.88 but generation remained degenerate
+  soup; the fine-tune itself collapsed (even the _unquantized_ fine-tuned BF16 checkpoint
+  loops "attention attention…").
+
+### 8.3 Why the ternary decoder failed (root cause)
+
+1. **Scale mismatch between training and deployment.**
+   torchao BitNet QAT quantizes each weight with a single tensor-wide abs-mean scale,
+   then rounds to {-1,0,1}. llama.cpp's TQ1_0 stores a *per-32-block* scale. The model
+   adapts to one quantization shape and is served with another.
+2. **Recovery fine-tune collapsed the decoder.** A 21-image synthetic corpus × 6 epochs
+   at lr 3e-4 wrecked the text decoder's learned output distribution even in BF16
+   (post-training forward devolves into a fixed token loop). QAT on such a tiny corpus
+   without a stronger curriculum is not a viable ternary recovery.
+3. Net: TQ1_0 ternary is not usable for GLM-OCR via this toolchain in a single session.
+
+### 8.4 Known environment quirks (recorded for reproducibility)
+
+- **NVML is broken** (kernel driver 620.73.04 vs libnvidia-ml 620.85.02): `nvidia-smi`
+  fails and PyTorch's OOM report path asserts. Mitigation:
+  `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True,garbage_collection_threshold:0.6`
+  + per-step try/except OOM skip. `torch.cuda.mem_get_info()` works without NVML.
+- **MTP/nextn mismatch:** Unsloth exports `glm4.block_count=17` / `nextn_predict_layers=1`
+  but only 16 blocks emit tensors → llama.cpp errors on missing `blk.16.*`. Fix:
+  `--override-kv glm4.block_count=int:16 --override-kv glm4.nextn_predict_layers=int:0`
+  placed **before** positional args in `llama-quantize`, or passed to `llama-server`.
+- **Server image cap:** llama.cpp defaults to 2116 image tokens; the training images
+  expand to ~2400. Use `--image-max-tokens 4096`.
+- Every training sample has `input_ids_len` 2406–2549 (image patch expansion) — a
+  2048-token max silently skipped everything.
+
+### 8.5 Lessons for a future attempt
+
+- Match the deployment quantization *exactly* in the training setup (per-block scales,
+  same packing) or the QAT can't transfer.
+- Train on a realistic corpus (hundreds of pages), far longer than 6 epochs of 21 images.
+- Consider serving QAT checkpoints through the actual runtime before committing.
+
+### 8.6 Repo state
+
+- `scripts/`: `export_bf16_gguf.py`, `export_qat_gguf.py`, `train_qat_recovery.py`
+  (QAT recovery pipeline, hardened against NVML/OOM), `sanity_check_qat.py`
+  (llama-server OCR harness), plus builders/analyzers (`build_trainset.py`,
+  `build_evalset.py`, `probe_toklen.py`, `probe_qat.py`, `spike_load.py`).
+- `.gitignore` excludes `artifacts/` (regenerable).
+- Full run logs kept at `/tmp/qat_*.log`.
