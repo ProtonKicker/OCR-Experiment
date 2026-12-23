@@ -1,0 +1,50 @@
+{
+ "source": "FUNSD (nielsr/funsd) + SROIE (rajistics/sroie) authentic scans",
+ "prompt": "Read all the text in this image...",
+ "datasets": {
+  "funsd": {
+   "bf16": {
+    "n": 21,
+    "mean_char_acc": 0.6372,
+    "mean_word_recall": 0.8509
+   },
+   "q8full": {
+    "n": 21,
+    "mean_char_acc": 0.6368,
+    "mean_word_recall": 0.8472
+   },
+   "q4km": {
+    "n": 21,
+    "mean_char_acc": 0.6294,
+    "mean_word_recall": 0.8618
+   },
+   "1blk": {
+    "n": 21,
+    "mean_char_acc": 0.5387,
+    "mean_word_recall": 0.8018
+   }
+  },
+  "sroie": {
+   "bf16": {
+    "n": 24,
+    "mean_char_acc": 0.1456,
+    "mean_word_recall": 0.9809
+   },
+   "q8full": {
+    "n": 24,
+    "mean_char_acc": 0.1456,
+    "mean_word_recall": 0.9809
+   },
+   "q4km": {
+    "n": 24,
+    "mean_char_acc": 0.1459,
+    "mean_word_recall": 0.9809
+   },
+   "1blk": {
+    "n": 24,
+    "mean_char_acc": 0.1537,
+    "mean_word_recall": 0.8919
+   }
+  }
+ }
+}

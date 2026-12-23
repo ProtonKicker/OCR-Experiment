@@ -258,6 +258,86 @@ Also fix a stale carry-over: addresses a missing newline/ordering above; evals l
 
 ---
 
+## 10. Authentic benchmark validation (2026-12-24)
+
+§9 used synthetic pages, so the next step was validating against **real, widely recognized OCR
+benchmarks** — to check that GLM-OCR is not bench-maxxed and that the compressed builds hold up.
+
+### 10.1 Benchmark sources
+
+| Benchmark | Source | n | Why |
+|---|---|---|---|
+| **OCRBench** | `echo840/OCRBench` (HF dataset) | 80 | Standard multimodal-OCR benchmark used by Qwen-VL / GLM-4V / GOT-OCR papers |
+| **FUNSD** | `nielsr/funsd` | 21 | Real noisy scanned forms/faxes with handwritten annotations |
+| **SROIE** | `rajistics/sroie` | 24 | Real scanned receipts |
+
+OCRBench was sampled **stratified, 10 per task**, deterministic (`random.Random(42)`), and the two
+VQA-centric question types were dropped to keep the comparison OCR-focused → 8 OCR task types.
+FUNSD ground truth was reconstructed from word-level boxes into reading-order text; SROIE ground
+truth is the annotated key fields (company / address / date / total) concatenated.
+
+Scripts: `scripts/build_bench_ocrbench.py`, `scripts/run_bench.py`, `scripts/rescore_bench.py`,
+`scripts/build_bench_docs.py`, `scripts/aggregate_bench_docs.py`.
+
+### 10.2 OCRBench results (char_acc per task, 10 samples/task)
+
+| Task | bf16 | q8full | 1blk_tq1 | q4km |
+|---|---:|---:|---:|---:|
+| Regular Text Recognition | 1.000 | 1.000 | 1.000 | 1.000 |
+| Irregular Text Recognition | 1.000 | 1.000 | 1.000 | 1.000 |
+| Artistic Text Recognition | 0.989 | 0.989 | 0.989 | 0.989 |
+| Digit String Recognition | 1.000 | 1.000 | 1.000 | 1.000 |
+| Non-Semantic Text Recognition | 1.000 | 1.000 | 1.000 | 1.000 |
+| Handwriting Recognition | 0.955 | 0.955 | **0.930** | 0.955 |
+| Handwritten Math (LaTeX) | 0.563 | 0.563 | **0.468** | 0.561 |
+| Key Info Extraction | 0.748 | 0.748 | **0.232** | 0.769 |
+| **Mean char_acc** | **0.907** | **0.907** | **0.827** | **0.909** |
+| Exact match /80 | 62 | 62 | 57 | 62 |
+
+Reads:
+- **q8full is transparent** — byte-identical scores to BF16 on every task.
+- **q4km matches or edges out BF16** (0.909 vs 0.907; KIE 0.769 vs 0.748).
+- **1blk_tq1 is the dropout** — perfect on short word-spotting tasks, but collapses on the
+  structured/long-generation tasks (KIE 0.748 → 0.232). Same pattern as the synthetic evals.
+
+### 10.3 FUNSD + SROIE results (real scanned documents)
+
+| Dataset | Metric | bf16 | q8full | q4km | 1blk_tq1 |
+|---|---|---:|---:|---:|---:|
+| FUNSD (21) | char_acc | **0.637** | 0.637 | 0.629 | 0.539 |
+| FUNSD (21) | word_recall | 0.851 | 0.847 | **0.862** | 0.802 |
+| SROIE (24) | char_acc | 0.146 | 0.146 | 0.146 | 0.154 |
+| SROIE (24) | word_recall | 0.981 | 0.981 | 0.981 | 0.892 |
+
+Reads:
+- **GLM-OCR is not bench-maxxed** — the *pristine BF16* model itself only reaches 0.637 char_acc
+  on FUNSD. These are genuinely hard scans, so there is real headroom and the variant comparison
+  is meaningful (unlike the OCRBench recognition tasks that saturate at 1.000 for everyone).
+- **q4km holds up** — 1.2% char_acc gap vs BF16 on FUNSD, and *better* word_recall (+1.1%).
+  Dead equal on SROIE.
+- **1blk_tq1 confirmed as the weak link a third time** — −0.098 char_acc on FUNSD, −0.089
+  word_recall on receipts.
+- Caveat: SROIE GT only annotates key fields, which appear verbatim in the model's full
+  transcription, so SROIE word_recall saturates near 0.98 for every variant. **FUNSD carries
+  the signal.**
+
+### 10.4 Final ranking
+
+| Variant | Decoder size | Total (decoder + mmproj) | Verdict |
+|---|---:|---:|---|
+| bf16 (original) | 1350 MB | 2.15 GiB | reference |
+| **q4km** | 405 MB | **867 MB** | **winner** — no measurable OCR regression, ~2.5× smaller |
+| q8full | 718 MB | 1.15 GiB | lossless in evals, but 1.3× larger than q4km for the same quality |
+| 1blk_tq1 (ternary) | 658 MB | 1.12 GiB | the "for fun" ternary build — ~10% real accuracy cost |
+
+**Conclusion:** 4-bit is effectively free for this model on OCR tasks; the aggressive ternary path
+is what costs quality. The published repo is `ProtonKicker/glm-ocr-gguf-quantizations`.
+
+Artifacts: `benchmarks/ocrbench_80_summary.json`, `benchmarks/funsd_sroie_45_summary.json`,
+`benchmarks/benchmark_comparison.svg`.
+
+---
+
 ### 8.1 What was built
 
 All artifacts are in `artifacts/` (gitignored, regenerable via `scripts/`):

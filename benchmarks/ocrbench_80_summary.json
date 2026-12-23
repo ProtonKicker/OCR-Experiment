@@ -1,0 +1,231 @@
+{
+ "manifest": "/home/tovi/Documents/GitHub/OCR-Experiment/artifacts/bench_ocrbench/manifest.json",
+ "source": "OCRBench (echo840/OCRBench) v1",
+ "prompt": "manifest question per sample",
+ "variants": {
+  "bf16": {
+   "n": 80,
+   "mean_char_acc": 0.9068,
+   "mean_word_recall": 0.8283,
+   "exact_matchn": 62,
+   "tasks": {
+    "Artistic Text Recognition": {
+     "n": 10,
+     "char_acc": 0.9889,
+     "word_recall": 0.9,
+     "exact": 9
+    },
+    "Digit String Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Handwriting Recognition": {
+     "n": 10,
+     "char_acc": 0.955,
+     "word_recall": 0.8,
+     "exact": 8
+    },
+    "Handwritten Mathematical Expression Recognition": {
+     "n": 10,
+     "char_acc": 0.5627,
+     "word_recall": 0.0844,
+     "exact": 0
+    },
+    "Irregular Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Key Information Extraction": {
+     "n": 10,
+     "char_acc": 0.7478,
+     "word_recall": 0.8423,
+     "exact": 5
+    },
+    "Non-Semantic Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Regular Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    }
+   }
+  },
+  "q8full": {
+   "n": 80,
+   "mean_char_acc": 0.9068,
+   "mean_word_recall": 0.8283,
+   "exact_matchn": 62,
+   "tasks": {
+    "Artistic Text Recognition": {
+     "n": 10,
+     "char_acc": 0.9889,
+     "word_recall": 0.9,
+     "exact": 9
+    },
+    "Digit String Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Handwriting Recognition": {
+     "n": 10,
+     "char_acc": 0.955,
+     "word_recall": 0.8,
+     "exact": 8
+    },
+    "Handwritten Mathematical Expression Recognition": {
+     "n": 10,
+     "char_acc": 0.5627,
+     "word_recall": 0.0844,
+     "exact": 0
+    },
+    "Irregular Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Key Information Extraction": {
+     "n": 10,
+     "char_acc": 0.7478,
+     "word_recall": 0.8423,
+     "exact": 5
+    },
+    "Non-Semantic Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Regular Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    }
+   }
+  },
+  "1blk_tq1": {
+   "n": 80,
+   "mean_char_acc": 0.8274,
+   "mean_word_recall": 0.8282,
+   "exact_matchn": 57,
+   "tasks": {
+    "Artistic Text Recognition": {
+     "n": 10,
+     "char_acc": 0.9889,
+     "word_recall": 0.9,
+     "exact": 9
+    },
+    "Digit String Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Handwriting Recognition": {
+     "n": 10,
+     "char_acc": 0.93,
+     "word_recall": 0.8,
+     "exact": 8
+    },
+    "Handwritten Mathematical Expression Recognition": {
+     "n": 10,
+     "char_acc": 0.4677,
+     "word_recall": 0.0582,
+     "exact": 0
+    },
+    "Irregular Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Key Information Extraction": {
+     "n": 10,
+     "char_acc": 0.2323,
+     "word_recall": 0.8673,
+     "exact": 0
+    },
+    "Non-Semantic Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Regular Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    }
+   }
+  },
+  "q4km": {
+   "n": 80,
+   "mean_char_acc": 0.9092,
+   "mean_word_recall": 0.8228,
+   "exact_matchn": 62,
+   "tasks": {
+    "Artistic Text Recognition": {
+     "n": 10,
+     "char_acc": 0.9889,
+     "word_recall": 0.9,
+     "exact": 9
+    },
+    "Digit String Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Handwriting Recognition": {
+     "n": 10,
+     "char_acc": 0.955,
+     "word_recall": 0.8,
+     "exact": 8
+    },
+    "Handwritten Mathematical Expression Recognition": {
+     "n": 10,
+     "char_acc": 0.5607,
+     "word_recall": 0.04,
+     "exact": 0
+    },
+    "Irregular Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Key Information Extraction": {
+     "n": 10,
+     "char_acc": 0.769,
+     "word_recall": 0.8423,
+     "exact": 5
+    },
+    "Non-Semantic Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    },
+    "Regular Text Recognition": {
+     "n": 10,
+     "char_acc": 1.0,
+     "word_recall": 1.0,
+     "exact": 10
+    }
+   }
+  }
+ }
+}

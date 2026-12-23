@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980">
+<rect width="1500" height="980" fill="#f7f8fc"/>
+<text x="96" y="66" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="34" font-weight="700">GLM-OCR Benchmark Snapshot</text>
+<text x="96" y="100" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="18">Grouped bars show real-world benchmarks: pristine BF16 GGUF vs shipped Q4_K_M GGUF.</text>
+<rect x="72" y="190" width="1168" height="490" rx="22" fill="#ffffff" stroke="#e4e8f2"/>
+<text x="96" y="232" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="21" font-weight="700">Performance on Hard Document Tasks</text>
+<text x="96" y="266" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="15">Comparison of character accuracy and word recall on authentic datasets. The 4-bit model maintains almost 100% fidelity.</text>
+<line x1="96" y1="670.0" x2="1216" y2="670.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="82" y="675.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">0.0</text>
+<line x1="96" y1="600.0" x2="1216" y2="600.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="82" y="605.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">0.2</text>
+<line x1="96" y1="530.0" x2="1216" y2="530.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="82" y="535.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">0.4</text>
+<line x1="96" y1="460.0" x2="1216" y2="460.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="82" y="465.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">0.6</text>
+<line x1="96" y1="390.0" x2="1216" y2="390.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="82" y="395.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">0.8</text>
+<line x1="96" y1="320.0" x2="1216" y2="320.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="82" y="325.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">1.0</text>
+<circle cx="104" cy="720" r="7" fill="#8aa4ff"/>
+<text x="122" y="726" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="600">Pristine BF16</text>
+<circle cx="286" cy="720" r="7" fill="#ffb86c"/>
+<text x="304" y="726" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="600">Shipped Q4_K_M</text>
+<rect x="96.0" y="447.0" width="80.8" height="223.0" rx="12" fill="#8aa4ff"/>
+<text x="136.4" y="435.0" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.637</text>
+<rect x="192.8" y="449.7" width="80.8" height="220.3" rx="12" fill="#ffb86c"/>
+<text x="233.2" y="437.7" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.629</text>
+<text x="184.8" y="696" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600">FUNSD Char Acc</text>
+<rect x="331.6" y="372.2" width="80.8" height="297.8" rx="12" fill="#8aa4ff"/>
+<text x="372.0" y="360.2" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.851</text>
+<rect x="428.4" y="368.4" width="80.8" height="301.6" rx="12" fill="#ffb86c"/>
+<text x="468.8" y="356.4" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.862</text>
+<text x="420.4" y="696" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600">FUNSD Word Recall</text>
+<rect x="567.2" y="326.7" width="80.8" height="343.3" rx="12" fill="#8aa4ff"/>
+<text x="607.6" y="314.7" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.981</text>
+<rect x="664.0" y="326.7" width="80.8" height="343.3" rx="12" fill="#ffb86c"/>
+<text x="704.4" y="314.7" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.981</text>
+<text x="656.0" y="696" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600">SROIE Word Recall</text>
+<rect x="802.8" y="408.3" width="80.8" height="261.7" rx="12" fill="#8aa4ff"/>
+<text x="843.2" y="396.3" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.748</text>
+<rect x="899.6" y="400.8" width="80.8" height="269.2" rx="12" fill="#ffb86c"/>
+<text x="940.0" y="388.8" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.769</text>
+<text x="891.6" y="696" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600">OCRBench KIE</text>
+<rect x="1038.4" y="473.1" width="80.8" height="196.9" rx="12" fill="#8aa4ff"/>
+<text x="1078.8" y="461.1" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.563</text>
+<rect x="1135.2" y="473.8" width="80.8" height="196.2" rx="12" fill="#ffb86c"/>
+<text x="1175.6" y="461.8" text-anchor="middle" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="16" font-weight="700">0.561</text>
+<text x="1127.2" y="696" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600">OCRBench Math</text>
+<rect x="1260" y="178" width="176" height="140" rx="20" fill="#ffffff" stroke="#e4e8f2"/>
+<text x="1278" y="212" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Total size</text>
+<text x="1278" y="260" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="28" font-weight="700">2.15 GiB</text>
+<text x="1278" y="288" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="14">BF16 pair</text>
+<rect x="1260" y="338" width="176" height="140" rx="20" fill="#ffffff" stroke="#e4e8f2"/>
+<text x="1278" y="372" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Shipped size</text>
+<text x="1278" y="420" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="28" font-weight="700">0.84 GiB</text>
+<text x="1278" y="448" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Q4_K_M pair</text>
+<rect x="1260" y="498" width="176" height="140" rx="20" fill="#ffffff" stroke="#e4e8f2"/>
+<text x="1278" y="532" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Shrink</text>
+<text x="1278" y="580" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="28" font-weight="700">60.9%</text>
+<text x="1278" y="608" fill="#3a4660" font-family="Inter, ui-sans-serif, system-ui" font-size="14">smaller overall</text>
+<text x="96" y="948" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">Measured against official ground truth for FUNSD (faxes/forms), SROIE (receipts), and OCRBench.</text>
+</svg>
