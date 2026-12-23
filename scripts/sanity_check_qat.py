@@ -21,7 +21,7 @@ MMPROJ = os.environ.get("SF_MMPROJ",
 EVAL = os.path.join(ROOT, "artifacts/eval")
 PORT = 8311
 LOG = "/tmp/qat_sanity_server.log"
-PAGES = ["clean_paragraphs"]
+PAGES = ["clean_paragraphs", "receipt", "table", "numbers_and_ids", "noisy_scan"]
 
 
 def base64url(path):
