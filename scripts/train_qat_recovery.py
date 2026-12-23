@@ -22,6 +22,16 @@ import traceback
 import torch
 
 os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+# --- GPU memory safety ------------------------------------------------
+# This laptop's NVML is broken (driver 620.73.04 vs lib 620.85.02). When the CUDA
+# caching allocator hits a failed cudaMalloc it tries to report "which other
+# processes use the GPU" via NVML -- which fatally asserts in this environment.
+# expandable_segments avoids treating the GPU as one contiguous blob (far fewer
+# giant cudaMalloc calls), and garbage_collection_threshold proactively releases
+# cached blocks, so we rarely trip the failure path. The training loop below also
+# wraps forward+backward+step so any residual OOM skips the sample gracefully.
+# NOTE: must be set before torch imports / initializes CUDA.
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True,garbage_collection_threshold:0.6"
 MODEL = "zai-org/GLM-OCR"
 
 
@@ -186,24 +196,37 @@ def main():
                 torch.cuda.empty_cache()
                 out = model(**batch)
                 loss = out.loss
+                loss = loss / args.grad_accum
+                loss.backward()
+                loss_val = loss.item() * args.grad_accum
             except torch.cuda.OutOfMemoryError:
                 print(f"[OOM] at step {step} - skipping sample; VRAM:", fmt_vram())
                 for k in batch:
                     del batch[k]
+                if "out" in locals():
+                    del out
+                if "loss" in locals():
+                    del loss
+                optimizer.zero_grad(set_to_none=True)
                 torch.cuda.empty_cache()
                 continue
             except Exception as e:
-                print(f"[fwd failed] step {step}: {type(e).__name__} {str(e)[:200]}")
+                print(f"[step failed] step {step}: {type(e).__name__}: {str(e)[:200]}")
                 traceback.print_exc(limit=1)
+                for k in batch:
+                    del batch[k]
+                if "out" in locals():
+                    del out
+                if "loss" in locals():
+                    del loss
+                optimizer.zero_grad(set_to_none=True)
                 gc.collect()
                 torch.cuda.empty_cache()
                 continue
 
-            loss = loss / args.grad_accum
-            loss.backward()
-            accum_loss += loss.item() * args.grad_accum
+            accum_loss += loss_val
             step += 1
-            del batch, out
+            del batch, out, loss
 
             if step % args.grad_accum == 0:
                 torch.nn.utils.clip_grad_norm_(trainable, 1.0)
