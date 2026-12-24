@@ -338,6 +338,90 @@ Artifacts: `benchmarks/ocrbench_80_summary.json`, `benchmarks/funsd_sroie_45_sum
 
 ---
 
+## 11. Looped-transformer experiment (2026-12-24) — "can you make OCR think?"
+
+Question asked by Tovi: OCR doesn't "think"; a looped transformer
+(weight-tying / Recurrent Depth) adds iterative refinement at inference. Would
+looping some layers make OCR better, worse, or nothing?
+
+### 11.1 Setup (all inference-only — no training)
+
+- Base: the `q4_k_m` decoder + `q8_0` mmproj (the shipped winner).
+- The "loop" is **weight tying at the GGUF tensor level**, implemented by the new
+  `scripts/tie_gguf_blocks.py`: byte-copies a source block's tensor data
+  (`blk.8.attn_q.weight`, …) onto destination blocks while keeping tensor names,
+  then re-quantizes with `llama-quantize ... Q4_K_M` so the per-position
+  quant-type spread (q4_K/q6_K) matches the production build.
+  - **Why tie on BF16 first:** llama.cpp's Q4_K_M assigns different quant types
+    per position (e.g. `blk.0.attn_v` is q6_K, `blk.8.attn_v` is q4_K), so a raw
+    tie of the quantized file would mis-type tensors. Ties are made on the
+    pristine BF16 decoder, then the whole file is re-quantized.
+- 7 layouts + a fresh control (`ctrl_q4km`, re-quantized with the same toolchain;
+  synthetic avg 0.647 = published q4_k_m, sanity OK):
+  `loop16_blk0/8/15` (single block ×16), `loop2x8`/`loop4x4` (macro loops),
+  `loop_attn2x8` / `loop_ffn2x8` (attention-only / FFN-only ties, the
+  "which subnet is depth-critical?" probe).
+
+### 11.2 Stage 1 — synthetic 10-page eval (char_acc, avg)
+
+| variant | avg | vs ctrl | note |
+|---|---:|---:|---|
+| ctrl_q4km | 0.647 | — | baseline |
+| loop16_blk0 | 0.070 | −0.58 | head-block loop: instant collapse |
+| loop16_blk8 | 0.066 | −0.58 | mid-block loop: collapse |
+| loop16_blk15 | 0.097 | −0.55 | tail-Block loop: collapse, **but `table` 0.300 vs 0.121** |
+| loop2x8 | 0.112 | −0.54 | 2-macro: collapse |
+| loop4x4 | 0.113 | −0.53 | 4-macro: collapse |
+| loop_ffn2x8 | 0.095 | −0.55 | FFN-only tie: collapse |
+| loop_attn2x8 | 0.031 | −0.62 | **attention-only tie: WORST** |
+
+Findings:
+1. Every layout collapses on general transcription. GLM-OCR's residual stream
+   cannot iterate any single block — blocks are position-specialized serial
+   compute, not a fixpoint family. Mirror image of the ternary result: per-block
+   *error* compounds down the residual stream, and removing per-block
+   *specialization* does too.
+2. **Attention is the most position-critical subnet** (attn-only tie = worst).
+   Re-iterating one attention function over the image tokens corrupts the stream
+   at every depth — "re-reading" is not thinking.
+3. One lead: tail-loop improved the hard `table` page 0.300 vs 0.121 (2.5×) —
+   the only cell that beat the control.
+
+### 11.3 Stage 2 — authentic benchmarks (control vs the two interesting loops)
+
+| benchmark | metric | ctrl_q4km | loop16_blk15 | loop_attn2x8 |
+|---|---|---:|---:|---:|
+| OCRBench (80) | mean char_acc | 0.791 | 0.004 | 0.001 |
+| OCRBench (80) | exact match | 62 | 0 | 0 |
+| FUNSD (21) | char_acc | 0.600 | 0.133 | 0.040 |
+| SROIE (24) | char_acc | 0.107 | 0.018 | 0.001 |
+
+(Note: loop-section numbers are raw per-sample best-answer Levenshtein from the
+same `run_bench.py` in one session; the older published summaries used a
+normalized re-score, so compare within-session only.)
+
+### 11.4 Verdict
+
+- Looping fails hard as a universal-transformer trick on this model — weight
+  tying destroys the depth computation. No layout improves OCR.
+- Attention-loop is a clean negative for the "thinking" hypothesis.
+- The tail-loop table signal was an artifact of the synthetic page: on real OCRBench
+  tasks the tail loop scores **0.004** (exact 0), i.e. full collapse. Structured
+  "refinement by iteration" does NOT transfer. Hypothesis: **refuted** on two evals.
+- Residual insight for future work: only the *sub-block* granularity of tying is
+  worth testing; whole-block or attention-level ties are destructive. A
+  "self-correction pass" (generate → verify → regenerate) is the more promising
+  route to "make OCR think", not weight sharing.
+
+### 11.5 Deliverables
+
+- `scripts/tie_gguf_blocks.py`, `scripts/summarize_loop_evals.py`
+- `artifacts/evals/{ctrl_q4km,loop*}.json`, `artifacts/bench_evals/{ctrl_q4km,loop16_blk15,loop_attn2x8}.{ocrbench,docs}.json`
+- Documented on the HF model card (`ProtonKicker/glm-ocr-gguf-quantizations` →
+  "Looped-Transformer Experiment" section + `loop-experiment/` folder).
+
+---
+
 ### 8.1 What was built
 
 All artifacts are in `artifacts/` (gitignored, regenerable via `scripts/`):
