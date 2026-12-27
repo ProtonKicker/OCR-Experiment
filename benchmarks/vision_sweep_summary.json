@@ -1,0 +1,67 @@
+{
+ "phase": "Phase 1 - vision mmproj quantization sweep",
+ "pairing": "GLM-OCR.Q4_K_M.nomtp.gguf decoder + quantized mmproj",
+ "baselines": {
+  "bf16": {
+   "synth_nonzh": 0.6793,
+   "ocrbench": 0.9068,
+   "exact": "62/80",
+   "funsd": 0.6372,
+   "sroie": 0.1456
+  },
+  "q4km": {
+   "synth_nonzh": 0.6473,
+   "ocrbench": 0.9092,
+   "exact": "62/80",
+   "funsd": 0.6294,
+   "sroie": 0.1459
+  }
+ },
+ "variants": {
+  "vis_q8_0": {
+   "mmproj_mib": 462,
+   "synth_nonzh": 0.6473,
+   "ocrbench": 0.9092,
+   "exact": "62/80",
+   "funsd": 0.6294,
+   "sroie": 0.1459,
+   "note": "baseline (shipped)"
+  },
+  "vis_q6_k": {
+   "mmproj_mib": 363,
+   "synth_nonzh": 0.6497,
+   "ocrbench": 0.906,
+   "exact": "62/80",
+   "funsd": 0.623,
+   "sroie": 0.145,
+   "note": "near-lossless"
+  },
+  "vis_q5_k_m": {
+   "mmproj_mib": 327,
+   "synth_nonzh": 0.6504,
+   "ocrbench": 0.902,
+   "exact": "62/80",
+   "funsd": 0.644,
+   "sroie": 0.146,
+   "note": "lossless on docs"
+  },
+  "vis_q4_k_m": {
+   "mmproj_mib": 293,
+   "synth_nonzh": 0.5938,
+   "ocrbench": 0.907,
+   "exact": "63/80",
+   "funsd": 0.627,
+   "sroie": 0.146,
+   "note": "holds on docs"
+  },
+  "vis_q4_0": {
+   "mmproj_mib": 259,
+   "synth_nonzh": 0.6506,
+   "ocrbench": 0.894,
+   "exact": "62/80",
+   "funsd": 0.59,
+   "sroie": 0.145,
+   "note": "degraded on FUNSD"
+  }
+ }
+}
