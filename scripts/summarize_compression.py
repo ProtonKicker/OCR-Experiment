@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """Aggregate Phase 1/2 eval + bench JSONs into a compact summary table.
 
-Reads:
-  artifacts/evals/<tag>.json          (synthetic 10 pages: char_acc/word_recall)
-  artifacts/bench_evals/<tag>.json    (OCRBench 80: per-sample task char_acc/exact)
-  artifacts/bench_docs_evals/<tag>.json (FUNSD/SROIE docs)
+Matches the scoring used for the published baselines (case-insensitive,
+whitespace-normalized char_acc / word_recall / exact) so numbers are directly
+comparable to benchmarks/ocrbench_80_summary.json and the FUNSD/SROIE summary.
 
-Prints a table over the given tags.
 Usage: python scripts/summarize_compression.py TAG [TAG...]
 """
-import json, os, sys
+import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVALS = os.path.join(ROOT, "artifacts", "evals")
@@ -23,21 +21,86 @@ def load(jpath):
     return None
 
 
-def docs_summary(tag):
-    # docs runs are named <tag>_docs and live in bench_evals (run_bench default)
-    for base in (BENCH, DOCS):
-        d = load(os.path.join(base, tag + ".json"))
-        if d and "samples" in d:
-            break
+def lev(a, b):
+    if a == b:
+        return 0
+    la, lb = len(a), len(b)
+    if la == 0:
+        return lb
+    if lb == 0:
+        return la
+    prev = list(range(lb + 1))
+    for i in range(1, la + 1):
+        cur = [i]
+        for j in range(1, lb + 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] != b[j - 1])))
+        prev = cur
+    return prev[lb]
+
+
+def norm(s):
+    s = s.strip()
+    if s.startswith("```"):
+        s = "\n".join(s.splitlines()[1:])
+        if s.rstrip().endswith("```"):
+            s = s.rstrip()[:-3]
+    return " ".join(s.lower().split())
+
+
+def words(s):
+    return [w for w in re.split(r"[\s,;:/|()\[\].-]+", norm(s)) if w]
+
+
+def ocrbench_summary(tag):
+    """Rescore OCRBench samples case-insensitively (matches rescore_bench.py)."""
+    d = load(os.path.join(BENCH, tag + ".json"))
+    if not d or "samples" not in d:
+        return None
+    tasks = {}
+    exact_total, n = 0, 0
+    ca_sum = 0.0
+    for s in d["samples"]:
+        if "out" not in s or "gt" not in s:
+            continue
+        gts = [norm(a) for a in s["gt"] if a.strip()]
+        o = norm(s["out"])
+        best_ca, best_exact = 0.0, 0
+        for g in gts:
+            ca = 1 - lev(o, g) / max(len(o), len(g)) if (o or g) else 1.0
+            best_ca = max(best_ca, ca)
+            if o and o == g:
+                best_exact = 1
+        exact_total += best_exact
+        n += 1
+        ca_sum += best_ca
+        t = s.get("task") or s.get("dataset") or "?"
+        tasks.setdefault(t, []).append(best_ca)
+    tavg = {t: round(sum(v) / len(v), 3) for t, v in tasks.items()}
+    return {"mean": round(ca_sum / n, 4) if n else None, "exact": exact_total, "n": n, "tasks": tavg}
+
+
+def _docs_from(d):
     if not d or "samples" not in d:
         return None
     out = {}
     for ds in ("funsd", "sroie"):
-        sel = [s for s in d["samples"] if (s.get("dataset") or "").lower() == ds and "char_acc" in s]
-        if sel:
+        sel = [s for s in d["samples"] if (s.get("dataset") or "").lower() == ds and "out" in s]
+        if not sel:
+            continue
+        accs, recs = [], []
+        for s in sel:
+            gts = [norm(a) for a in s.get("gt") or [] if a.strip()]
+            if not gts:
+                continue
+            g, o = gts[0], norm(s["out"])
+            accs.append(1 - lev(g, o) / max(len(g), len(o)) if (g or o) else 1.0)
+            gw, ow = set(words(g)), set(words(o))
+            recs.append(len(gw & ow) / len(gw) if gw else 1.0)
+        if accs:
             out[ds] = {
-                "char": round(sum(s["char_acc"] for s in sel) / len(sel), 4),
-                "n": len(sel),
+                "char": round(sum(accs) / len(accs), 4),
+                "word_r": round(sum(recs) / len(recs), 4),
+                "n": len(accs),
             }
     return out or None
 
@@ -61,43 +124,19 @@ def synth_summary(tag):
     }
 
 
-def ocrbench_summary(tag):
-    d = load(os.path.join(BENCH, tag + ".json"))
-    if not d or "samples" not in d:
-        return None
-    ok = [s for s in d["samples"] if "char_acc" in s]
-    exact = sum(s["exact"] for s in ok)
-    # group by task
-    tasks = {}
-    for s in ok:
-        t = s.get("task") or s.get("dataset") or "?"
-        tasks.setdefault(t, []).append(s["char_acc"])
-    tavg = {t: round(sum(v) / len(v), 3) for t, v in tasks.items()}
-    mean = round(sum(s["char_acc"] for s in ok) / len(ok), 4) if ok else None
-    return {"mean": mean, "exact": exact, "n": len(ok), "tasks": tavg}
-
-
-def _docs_from(d):
-    if not d or "samples" not in d:
-        return None
-    out = {}
-    for ds in ("funsd", "sroie"):
-        sel = [s for s in d["samples"] if (s.get("dataset") or "").lower() == ds and "char_acc" in s]
-        if sel:
-            out[ds] = {
-                "char": round(sum(s["char_acc"] for s in sel) / len(sel), 4),
-                "n": len(sel),
-            }
-    return out or None
-
-
 def main():
     tags = sys.argv[1:]
     print(f"{'tag':22s} {'synth':>7s} {'synth_nz':>8s} {'ocrb':>6s} {'ocrb_ex':>7s} {'funsd':>6s} {'sroie':>6s}")
     for t in tags:
-        s = synth_summary(t)
-        o = ocrbench_summary(t)
-        dm = docs_summary(t)
+        s = synth_summary(t) if t.endswith("_synth") else None
+        o = ocrbench_summary(t) if t.endswith("_ocrbench") else None
+        dm = None
+        if t.endswith("_docs"):
+            for base in (BENCH, DOCS):
+                d = load(os.path.join(base, t + ".json"))
+                if d and "samples" in d:
+                    dm = _docs_from(d)
+                    break
         funsd = f"{dm['funsd']['char']:.3f}" if dm and "funsd" in dm else "-"
         sroie = f"{dm['sroie']['char']:.3f}" if dm and "sroie" in dm else "-"
         print(f"{t:22s} "
