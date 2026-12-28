@@ -16,7 +16,7 @@ by quantization, what breaks, and what the practical sweet spot is.
 
 | Variant | Decoder size | Total (decoder + mmproj) | Verdict |
 |---|---:|---:|---|
-| **`q3_k_s` + `q5_k_m` vis** | 313 MB | **640 MB** | 🏆 **new winner** — ~3.4× smaller, matches BF16 on FUNSD |
+| **`q3_k_s` + `q5_k_m` vis** | 313 MB | **640 MB** | 🏆 **new winner** — ~3.4× smaller, 26% < q4_k_m build (end-to-end QA'd) |
 | **`q4_k_m`** | 405 MB | 863 MB | previous winner — no measurable OCR regression |
 | `q8_0` (q8full) | 718 MB | 1.15 GiB | lossless vs BF16 in evals, but larger than q4_k_m |
 | `1blk_tq1` (ternary) | 658 MB | 1.12 GiB | the "for fun" ternary build — ~10% real accuracy cost |
@@ -31,7 +31,9 @@ by quantization, what breaks, and what the practical sweet spot is.
     vs 0.637) with the best synthetic avg of the sweep (0.700). Everything
     below 2.3 bpw collapses (iq1_s/iq2_xxs = residual-stream compounding).
   - **Recommended combo ≈ 640 MB total** (q3_k_s + q5_k_m) — 3.4× smaller than
-    BF16, 26% smaller than the shipped q4_k_m build. See §12 of the plan.
+    BF16, 26% smaller than the shipped q4_k_m build. End-to-end QA (125 samples):
+    FUNSD char_acc 0.621 / OCRBench 0.887 (61/80) — within noise of q4_k_m, KIE
+    leans on quality. See §12 of the plan.
 - **Q4_K_M (4-bit decoder + 8-bit vision) was the prior practical build**: 863 MB
   total, near-lossless on authentic OCR (OCRBench mean 0.909 vs 0.907 BF16; FUNSD
   char_acc 0.629 vs 0.637). See `glm-ocr-quantization-plan.md` §10 for the matrix.

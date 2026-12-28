@@ -484,14 +484,25 @@ Reads:
 | combo | total size | FUNSD | OCRBench | vs BF16 (2.15 GiB) |
 |---|---:|---:|---:|---|
 | q4_k_m dec + q8_0 vis (shipped) | 863 MiB | 0.629 | 0.909 | 2.4× |
-| **q3_k_s dec + q5_k_m vis** | **640 MiB** | **0.638** | 0.873 | **3.4×** |
+| **q3_k_s dec + q5_k_m vis** | **640 MiB** | **0.621*** | **0.887*** | **3.4×** |
 | q2_k dec + q5_k_m vis | 602 MiB | 0.599 | 0.882 | 3.6× (aggressive) |
 
-**Rec: q3_k_s (313 MiB) + q5_k_m (327 MiB) ≈ 640 MiB — ~3.4× smaller than BF16,
-matches BF16 on FUNSD, and 26% smaller than the current shipped build.** The
-vision half is effectively free to compress (q5_k_m); the decoder stops being
-worthless around ~3.4 bpw. Sizes measured on the artifacts; QA on the exact combo
-is a follow-up if we want to ship it.
+`*` end-to-end QA of the exact combo (2026-12-27, 125 samples).
+
+**Rec: q3_k_s (313 MiB) + q5_k_m (327 MiB) ≈ 640 MiB — ~3.4× smaller than BF16
+and ~26% smaller than the shipped q4_k_m build.** Confirmed with an end-to-end
+QA run of the exact combo: FUNSD char_acc 0.621 / word_recall 0.863, OCRBench
+0.887 (61/80; KIE 0.540). Notes:
+- The combo trails the *per-half* sweep numbers slightly (q3_k_s alone with q8_0
+  vision: 0.638; q5_k_m with q4_k_m decoder: 0.644) — low-bit on **both** halves
+  compounds a little. It stays within noise of the shipped q4_k_m (FUNSD 0.629),
+  and beats the aggressive q2_k pairing on OCRBench.
+- KIE is the most sensitive task (combo 0.540 vs 0.769 q4_k_m) — expected: KIE is
+  the long-generation structured task, which is where the decoder's 3.4 bpw tax
+  shows.
+- If absolute OCR quality on structured extraction matters more than 223 MiB,
+  keep the vision at q8_0 and only drop the decoder (q3_k_s + q8_0 vis = 775 MiB,
+  FUNSD 0.638).
 
 Artifacts:
 - `scripts/render_compression_sweep.py` → `benchmarks/compression_sweep.svg`
