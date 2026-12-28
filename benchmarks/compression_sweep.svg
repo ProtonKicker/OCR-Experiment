@@ -1,127 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1180" viewBox="0 0 1500 1180">
-<rect width="1500" height="1180" fill="#f7f8fc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1280" viewBox="0 0 1500 1280">
+<rect width="1500" height="1280" fill="#f7f8fc"/>
 <text x="120" y="62" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="34" font-weight="700">GLM-OCR Compression Sweep</text>
-<text x="120" y="96" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="18">FUNSD character accuracy (21 real noisy scanned forms) after vision and decoder low-bit quantization.</text>
-<rect x="94" y="140" width="1312" height="430" rx="22" fill="#ffffff" stroke="#e4e8f2"/>
-<text x="120" y="184" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="22" font-weight="700">Vision encoder (mmproj) quantization — decoder fixed at Q4_K_M</text>
-<text x="120" y="206" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Vision tolerates q5_k_m for free; only q4_0 meaningfully hurts documents.</text>
-<line x1="120" y1="510.0" x2="1380" y2="510.0" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="515.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.00</text>
-<line x1="120" y1="465.1" x2="1380" y2="465.1" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="470.1" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.10</text>
-<line x1="120" y1="420.3" x2="1380" y2="420.3" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="425.3" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.20</text>
-<line x1="120" y1="375.4" x2="1380" y2="375.4" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="380.4" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.30</text>
-<line x1="120" y1="330.6" x2="1380" y2="330.6" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="335.6" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.40</text>
-<line x1="120" y1="285.7" x2="1380" y2="285.7" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="290.7" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.50</text>
-<line x1="120" y1="240.9" x2="1380" y2="240.9" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="245.9" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.60</text>
-<line x1="120" y1="196.0" x2="1380" y2="196.0" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="201.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.70</text>
-<text x="50" y="353" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600" transform="rotate(-90 50 353)">FUNSD char acc</text>
-<rect x="120.0" y="227.8" width="239.2" height="282.2" rx="10" fill="#3d5afe"/>
-<text x="239.6" y="217.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.629</text>
-<text x="239.6" y="534" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">q8_0</text>
-<text x="239.6" y="550" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">(shipped)</text>
-<text x="239.6" y="572" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">462 MiB</text>
-<rect x="375.2" y="230.5" width="239.2" height="279.5" rx="10" fill="#2fb380"/>
-<text x="494.8" y="220.5" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.623</text>
-<text x="494.8" y="534" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q6_K</text>
-<text x="494.8" y="556" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">363 MiB</text>
-<rect x="630.4" y="221.1" width="239.2" height="288.9" rx="10" fill="#2fb380"/>
-<text x="750.0" y="211.1" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.644</text>
-<text x="750.0" y="534" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q5_K_M</text>
-<text x="750.0" y="556" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">327 MiB</text>
-<rect x="885.6" y="228.7" width="239.2" height="281.3" rx="10" fill="#2fb380"/>
-<text x="1005.2" y="218.7" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.627</text>
-<text x="1005.2" y="534" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_K_M</text>
-<text x="1005.2" y="556" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">293 MiB</text>
-<rect x="1140.8" y="245.3" width="239.2" height="264.7" rx="10" fill="#ff8a3d"/>
-<text x="1260.4" y="235.3" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.590</text>
-<text x="1260.4" y="534" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_0</text>
-<text x="1260.4" y="556" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">259 MiB</text>
-<rect x="94" y="630" width="1312" height="430" rx="22" fill="#ffffff" stroke="#e4e8f2"/>
-<text x="120" y="674" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="22" font-weight="700">Decoder low-bit quantization — vision fixed at q8_0</text>
-<text x="120" y="696" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Sub-2.3 bpw collapses (residual-stream error compounding). Q3_K_S / IQ3_M hit the frontier sweet spot.</text>
-<line x1="120" y1="1000.0" x2="1380" y2="1000.0" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="1005.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.00</text>
-<line x1="120" y1="955.1" x2="1380" y2="955.1" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="960.1" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.10</text>
-<line x1="120" y1="910.3" x2="1380" y2="910.3" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="915.3" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.20</text>
-<line x1="120" y1="865.4" x2="1380" y2="865.4" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="870.4" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.30</text>
-<line x1="120" y1="820.6" x2="1380" y2="820.6" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="825.6" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.40</text>
-<line x1="120" y1="775.7" x2="1380" y2="775.7" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="780.7" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.50</text>
-<line x1="120" y1="730.9" x2="1380" y2="730.9" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="735.9" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.60</text>
-<line x1="120" y1="686.0" x2="1380" y2="686.0" stroke="#e8edf6" stroke-width="1"/>
-<text x="108" y="691.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.70</text>
-<text x="50" y="843" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600" transform="rotate(-90 50 843)">FUNSD char acc</text>
-<rect x="120.0" y="714.3" width="90.3" height="285.7" rx="10" fill="#b9c2d4"/>
-<text x="165.2" y="704.3" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.637</text>
-<text x="165.2" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">BF16</text>
-<text x="165.2" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">1350 MiB</text>
-<rect x="226.3" y="717.8" width="90.3" height="282.2" rx="10" fill="#3d5afe"/>
-<text x="271.5" y="707.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.629</text>
-<text x="271.5" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_K_M</text>
-<text x="271.5" y="1040" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">(shipped)</text>
-<text x="271.5" y="1062" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">401 MiB</text>
-<rect x="332.7" y="720.1" width="90.3" height="279.9" rx="10" fill="#2fb380"/>
-<text x="377.8" y="710.1" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.624</text>
-<text x="377.8" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_K_S</text>
-<text x="377.8" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">389 MiB</text>
-<rect x="439.0" y="716.1" width="90.3" height="283.9" rx="10" fill="#2fb380"/>
-<text x="484.2" y="706.1" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.633</text>
-<text x="484.2" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_0</text>
-<text x="484.2" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">388 MiB</text>
-<rect x="545.3" y="713.8" width="90.3" height="286.2" rx="10" fill="#2fb380"/>
-<text x="590.5" y="703.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.638</text>
-<text x="590.5" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q3_K_S</text>
-<text x="590.5" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">313 MiB</text>
-<rect x="651.7" y="718.3" width="90.3" height="281.7" rx="10" fill="#2fb380"/>
-<text x="696.8" y="708.3" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.628</text>
-<text x="696.8" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ3_M</text>
-<text x="696.8" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">325 MiB</text>
-<rect x="758.0" y="729.1" width="90.3" height="270.9" rx="10" fill="#2fb380"/>
-<text x="803.2" y="719.1" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.604</text>
-<text x="803.2" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ3_XXS</text>
-<text x="803.2" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">278 MiB</text>
-<rect x="864.3" y="731.3" width="90.3" height="268.7" rx="10" fill="#2fb380"/>
-<text x="909.5" y="721.3" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.599</text>
-<text x="909.5" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q2_K</text>
-<text x="909.5" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">275 MiB</text>
-<rect x="970.7" y="771.7" width="90.3" height="228.3" rx="10" fill="#ff8a3d"/>
-<text x="1015.8" y="761.7" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.509</text>
-<text x="1015.8" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ2_XS+</text>
-<text x="1015.8" y="1040" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">lmhead8</text>
-<text x="1015.8" y="1062" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">325 MiB</text>
-<rect x="1077.0" y="796.8" width="90.3" height="203.2" rx="10" fill="#ff8a3d"/>
-<text x="1122.2" y="786.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.453</text>
-<text x="1122.2" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ2_XS</text>
-<text x="1122.2" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">229 MiB</text>
-<rect x="1183.3" y="915.7" width="90.3" height="84.3" rx="10" fill="#d95f6e"/>
-<text x="1228.5" y="905.7" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.188</text>
-<text x="1228.5" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ2_XXS</text>
-<text x="1228.5" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">215 MiB</text>
-<rect x="1289.7" y="949.8" width="90.3" height="50.2" rx="10" fill="#d95f6e"/>
-<text x="1334.8" y="939.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.112</text>
-<text x="1334.8" y="1024" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ1_S</text>
-<text x="1334.8" y="1046" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">191 MiB</text>
-<circle cx="130" cy="1096" r="7" fill="#3d5afe"/>
-<text x="146" y="1102" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Shipped / baseline</text>
-<circle cx="360" cy="1096" r="7" fill="#2fb380"/>
-<text x="376" y="1102" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Holds quality</text>
-<circle cx="540" cy="1096" r="7" fill="#ff8a3d"/>
-<text x="556" y="1102" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Degraded</text>
-<circle cx="700" cy="1096" r="7" fill="#d95f6e"/>
-<text x="716" y="1102" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Collapsed</text>
-<circle cx="890" cy="1096" r="7" fill="#b9c2d4"/>
-<text x="906" y="1102" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">BF16 reference</text>
-<text x="1380" y="1124" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">Bar labels = FUNSD char_acc; below each bar = model size (MiB)</text>
+<text x="120" y="96" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="18">FUNSD character accuracy after vision and decoder quantization sweeps on 21 real scanned forms.</text>
+<text x="120" y="184" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="22" font-weight="700">Vision encoder (mmproj) quantization - decoder fixed at</text>
+<text x="120" y="212" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="22" font-weight="700">Q4_K_M</text>
+<text x="120" y="244" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="400">Vision tolerates q5_k_m for free; only q4_0 meaningfully hurts documents.</text>
+<rect x="94" y="140" width="1312" height="450" rx="22" fill="#ffffff" stroke="#e4e8f2"/>
+<line x1="120" y1="514.0" x2="1380" y2="514.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="519.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.00</text>
+<line x1="120" y1="480.9" x2="1380" y2="480.9" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="485.9" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.10</text>
+<line x1="120" y1="447.7" x2="1380" y2="447.7" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="452.7" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.20</text>
+<line x1="120" y1="414.6" x2="1380" y2="414.6" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="419.6" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.30</text>
+<line x1="120" y1="381.4" x2="1380" y2="381.4" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="386.4" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.40</text>
+<line x1="120" y1="348.3" x2="1380" y2="348.3" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="353.3" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.50</text>
+<line x1="120" y1="315.1" x2="1380" y2="315.1" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="320.1" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.60</text>
+<line x1="120" y1="282.0" x2="1380" y2="282.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="287.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.70</text>
+<text x="50" y="398" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600" transform="rotate(-90 50 398)">FUNSD char acc</text>
+<rect x="120.0" y="305.5" width="239.2" height="208.5" rx="10" fill="#3d5afe"/>
+<text x="239.6" y="295.5" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.629</text>
+<text x="239.6" y="538" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">q8_0</text>
+<text x="239.6" y="554" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">(shipped)</text>
+<text x="239.6" y="576" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">462 MiB</text>
+<rect x="375.2" y="307.5" width="239.2" height="206.5" rx="10" fill="#2fb380"/>
+<text x="494.8" y="297.5" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.623</text>
+<text x="494.8" y="538" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q6_K</text>
+<text x="494.8" y="560" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">363 MiB</text>
+<rect x="630.4" y="300.6" width="239.2" height="213.4" rx="10" fill="#2fb380"/>
+<text x="750.0" y="290.6" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.644</text>
+<text x="750.0" y="538" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q5_K_M</text>
+<text x="750.0" y="560" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">327 MiB</text>
+<rect x="885.6" y="306.2" width="239.2" height="207.8" rx="10" fill="#2fb380"/>
+<text x="1005.2" y="296.2" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.627</text>
+<text x="1005.2" y="538" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_K_M</text>
+<text x="1005.2" y="560" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">293 MiB</text>
+<rect x="1140.8" y="318.5" width="239.2" height="195.5" rx="10" fill="#ff8a3d"/>
+<text x="1260.4" y="308.5" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.590</text>
+<text x="1260.4" y="538" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_0</text>
+<text x="1260.4" y="560" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">259 MiB</text>
+<text x="120" y="684" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="22" font-weight="700">Decoder low-bit quantization - vision fixed at q8_0</text>
+<text x="120" y="716" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="400">Sub-2.3 bpw collapses from residual-stream error compounding. Q3_K_S and IQ3_M are the smallest coherent</text>
+<text x="120" y="736" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="400">points.</text>
+<rect x="94" y="640" width="1312" height="500" rx="22" fill="#ffffff" stroke="#e4e8f2"/>
+<line x1="120" y1="1064.0" x2="1380" y2="1064.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="1069.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.00</text>
+<line x1="120" y1="1022.6" x2="1380" y2="1022.6" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="1027.6" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.10</text>
+<line x1="120" y1="981.1" x2="1380" y2="981.1" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="986.1" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.20</text>
+<line x1="120" y1="939.7" x2="1380" y2="939.7" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="944.7" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.30</text>
+<line x1="120" y1="898.3" x2="1380" y2="898.3" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="903.3" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.40</text>
+<line x1="120" y1="856.9" x2="1380" y2="856.9" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="861.9" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.50</text>
+<line x1="120" y1="815.4" x2="1380" y2="815.4" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="820.4" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.60</text>
+<line x1="120" y1="774.0" x2="1380" y2="774.0" stroke="#e8edf6" stroke-width="1"/>
+<text x="108" y="779.0" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="12">0.70</text>
+<text x="50" y="919" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14" font-weight="600" transform="rotate(-90 50 919)">FUNSD char acc</text>
+<rect x="120.0" y="800.1" width="90.3" height="263.9" rx="10" fill="#b9c2d4"/>
+<text x="165.2" y="790.1" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.637</text>
+<text x="165.2" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">BF16</text>
+<text x="165.2" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">1350 MiB</text>
+<rect x="226.3" y="803.4" width="90.3" height="260.6" rx="10" fill="#3d5afe"/>
+<text x="271.5" y="793.4" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.629</text>
+<text x="271.5" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_K_M</text>
+<text x="271.5" y="1104" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">(shipped)</text>
+<text x="271.5" y="1126" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">401 MiB</text>
+<rect x="332.7" y="805.5" width="90.3" height="258.5" rx="10" fill="#2fb380"/>
+<text x="377.8" y="795.5" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.624</text>
+<text x="377.8" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_K_S</text>
+<text x="377.8" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">389 MiB</text>
+<rect x="439.0" y="801.8" width="90.3" height="262.2" rx="10" fill="#2fb380"/>
+<text x="484.2" y="791.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.633</text>
+<text x="484.2" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q4_0</text>
+<text x="484.2" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">388 MiB</text>
+<rect x="545.3" y="799.7" width="90.3" height="264.3" rx="10" fill="#2fb380"/>
+<text x="590.5" y="789.7" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.638</text>
+<text x="590.5" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q3_K_S</text>
+<text x="590.5" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">313 MiB</text>
+<rect x="651.7" y="803.8" width="90.3" height="260.2" rx="10" fill="#2fb380"/>
+<text x="696.8" y="793.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.628</text>
+<text x="696.8" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ3_M</text>
+<text x="696.8" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">325 MiB</text>
+<rect x="758.0" y="813.8" width="90.3" height="250.2" rx="10" fill="#2fb380"/>
+<text x="803.2" y="803.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.604</text>
+<text x="803.2" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ3_XXS</text>
+<text x="803.2" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">278 MiB</text>
+<rect x="864.3" y="815.8" width="90.3" height="248.2" rx="10" fill="#2fb380"/>
+<text x="909.5" y="805.8" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.599</text>
+<text x="909.5" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">Q2_K</text>
+<text x="909.5" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">275 MiB</text>
+<rect x="970.7" y="853.1" width="90.3" height="210.9" rx="10" fill="#ff8a3d"/>
+<text x="1015.8" y="843.1" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.509</text>
+<text x="1015.8" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ2_XS+</text>
+<text x="1015.8" y="1104" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">lmhead8</text>
+<text x="1015.8" y="1126" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">325 MiB</text>
+<rect x="1077.0" y="876.3" width="90.3" height="187.7" rx="10" fill="#ff8a3d"/>
+<text x="1122.2" y="866.3" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.453</text>
+<text x="1122.2" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ2_XS</text>
+<text x="1122.2" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">229 MiB</text>
+<rect x="1183.3" y="986.1" width="90.3" height="77.9" rx="10" fill="#d95f6e"/>
+<text x="1228.5" y="976.1" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.188</text>
+<text x="1228.5" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ2_XXS</text>
+<text x="1228.5" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">215 MiB</text>
+<rect x="1289.7" y="1017.6" width="90.3" height="46.4" rx="10" fill="#d95f6e"/>
+<text x="1334.8" y="1007.6" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="15" font-weight="700">0.112</text>
+<text x="1334.8" y="1088" text-anchor="middle" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="13" font-weight="600">IQ1_S</text>
+<text x="1334.8" y="1110" text-anchor="middle" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="11">191 MiB</text>
+<circle cx="130" cy="1178" r="7" fill="#3d5afe"/>
+<text x="146" y="1184" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Shipped / baseline</text>
+<circle cx="360" cy="1178" r="7" fill="#2fb380"/>
+<text x="376" y="1184" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Holds quality</text>
+<circle cx="540" cy="1178" r="7" fill="#ff8a3d"/>
+<text x="556" y="1184" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Degraded</text>
+<circle cx="700" cy="1178" r="7" fill="#d95f6e"/>
+<text x="716" y="1184" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Collapsed</text>
+<circle cx="890" cy="1178" r="7" fill="#b9c2d4"/>
+<text x="906" y="1184" fill="#162033" font-family="Inter, ui-sans-serif, system-ui" font-size="14">BF16 reference</text>
+<text x="1380" y="1206" text-anchor="end" fill="#66758f" font-family="Inter, ui-sans-serif, system-ui" font-size="13">Bar labels = FUNSD char_acc; below each bar = model size (MiB)</text>
 </svg>
