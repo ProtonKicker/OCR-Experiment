@@ -114,7 +114,7 @@ pb_b = add_panel(svg, 640, 400, "Decoder low-bit quantization — vision fixed a
                  DECODER, "FUNSD char acc")
 
 # Legend (shared)
-ly = h - 60
+ly = h - 78
 svg.append(f'<circle cx="{left + 10}" cy="{ly - 6}" r="7" fill="{base_col}"/>')
 svg.append(f'<text x="{left + 26}" y="{ly}" fill="{text}" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Shipped / baseline</text>')
 svg.append(f'<circle cx="{left + 240}" cy="{ly - 6}" r="7" fill="{ok_col}"/>')
@@ -125,7 +125,7 @@ svg.append(f'<circle cx="{left + 580}" cy="{ly - 6}" r="7" fill="{collapsed_col}
 svg.append(f'<text x="{left + 596}" y="{ly}" fill="{text}" font-family="Inter, ui-sans-serif, system-ui" font-size="14">Collapsed</text>')
 svg.append(f'<circle cx="{left + 770}" cy="{ly - 6}" r="7" fill="{ref_col}"/>')
 svg.append(f'<text x="{left + 786}" y="{ly}" fill="{text}" font-family="Inter, ui-sans-serif, system-ui" font-size="14">BF16 reference</text>')
-svg.append(f'<text x="{right}" y="{ly}" text-anchor="end" fill="{muted}" font-family="Inter, ui-sans-serif, system-ui" font-size="13">Bar labels = FUNSD char_acc; below each bar = model size (MiB)</text>')
+svg.append(f'<text x="{right}" y="{ly + 22}" text-anchor="end" fill="{muted}" font-family="Inter, ui-sans-serif, system-ui" font-size="13">Bar labels = FUNSD char_acc; below each bar = model size (MiB)</text>')
 
 svg.append("</svg>")
 
