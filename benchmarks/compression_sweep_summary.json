@@ -1,0 +1,178 @@
+{
+ "phase1_vision": {
+  "pairing": "q4_k_m decoder + vision sweep",
+  "variants": [
+   {
+    "name": "q8_0 (shipped baseline)",
+    "mib": 462,
+    "funsd": 0.629,
+    "sroie": 0.146,
+    "ocrbench": 0.909,
+    "ocr_exact": "62/80",
+    "synth_nz": 0.647,
+    "verdict": "baseline"
+   },
+   {
+    "name": "q6_k",
+    "mib": 363,
+    "funsd": 0.623,
+    "sroie": 0.145,
+    "ocrbench": 0.906,
+    "ocr_exact": "62/80",
+    "synth_nz": 0.65,
+    "verdict": "near-lossless"
+   },
+   {
+    "name": "q5_k_m",
+    "mib": 327,
+    "funsd": 0.644,
+    "sroie": 0.146,
+    "ocrbench": 0.902,
+    "ocr_exact": "62/80",
+    "synth_nz": 0.65,
+    "verdict": "best docs, lossless"
+   },
+   {
+    "name": "q4_k_m",
+    "mib": 293,
+    "funsd": 0.627,
+    "sroie": 0.146,
+    "ocrbench": 0.907,
+    "ocr_exact": "63/80",
+    "synth_nz": 0.594,
+    "verdict": "holds"
+   },
+   {
+    "name": "q4_0",
+    "mib": 259,
+    "funsd": 0.59,
+    "sroie": 0.145,
+    "ocrbench": 0.894,
+    "ocr_exact": "62/80",
+    "synth_nz": 0.651,
+    "verdict": "degraded docs"
+   }
+  ]
+ },
+ "phase2_decoder": {
+  "pairing": "decoder sweep + q8_0 vision",
+  "baseline_q4km": {
+   "mib": 401,
+   "funsd": 0.629,
+   "sroie": 0.146,
+   "ocrbench": 0.909,
+   "ocr_exact": "62/80",
+   "synth_nz": 0.647
+  },
+  "baseline_bf16": {
+   "mib": 1350,
+   "funsd": 0.637,
+   "sroie": 0.146,
+   "ocrbench": 0.907,
+   "ocr_exact": "62/80",
+   "synth_nz": 0.679
+  },
+  "variants": [
+   {
+    "name": "iq1_s (1.56bpw)",
+    "mib": 191,
+    "funsd": 0.112,
+    "sroie": 0.09,
+    "ocrbench": 0.25,
+    "ocr_exact": "12/80",
+    "synth_nz": 0.111,
+    "verdict": "collapsed"
+   },
+   {
+    "name": "iq2_xxs (2.06bpw)",
+    "mib": 215,
+    "funsd": 0.188,
+    "sroie": 0.055,
+    "ocrbench": 0.487,
+    "ocr_exact": "27/80",
+    "synth_nz": 0.34,
+    "verdict": "collapsed"
+   },
+   {
+    "name": "iq2_xs (2.31bpw)",
+    "mib": 229,
+    "funsd": 0.453,
+    "sroie": 0.15,
+    "ocrbench": 0.784,
+    "ocr_exact": "53/80",
+    "synth_nz": 0.497,
+    "verdict": "degraded but coherent"
+   },
+   {
+    "name": "iq2_xs+lmhead q8",
+    "mib": 325,
+    "funsd": 0.509,
+    "sroie": 0.145,
+    "ocrbench": 0.8,
+    "ocr_exact": "54/80",
+    "synth_nz": 0.613,
+    "verdict": "lm_head rescue helps"
+   },
+   {
+    "name": "q2_k (2.96bpw)",
+    "mib": 275,
+    "funsd": 0.599,
+    "sroie": 0.157,
+    "ocrbench": 0.882,
+    "ocr_exact": "59/80",
+    "synth_nz": 0.678,
+    "verdict": "small loss"
+   },
+   {
+    "name": "iq3_xxs (3.06bpw)",
+    "mib": 278,
+    "funsd": 0.604,
+    "sroie": 0.148,
+    "ocrbench": 0.866,
+    "ocr_exact": "58/80",
+    "synth_nz": 0.624,
+    "verdict": "small loss"
+   },
+   {
+    "name": "q3_k_s (3.41bpw)",
+    "mib": 313,
+    "funsd": 0.638,
+    "sroie": 0.145,
+    "ocrbench": 0.873,
+    "ocr_exact": "59/80",
+    "synth_nz": 0.7,
+    "verdict": "matches bf16 on docs"
+   },
+   {
+    "name": "iq3_m (3.66bpw)",
+    "mib": 325,
+    "funsd": 0.628,
+    "sroie": 0.146,
+    "ocrbench": 0.876,
+    "ocr_exact": "60/80",
+    "synth_nz": 0.676,
+    "verdict": "near-lossless"
+   },
+   {
+    "name": "q4_0 (4.34bpw)",
+    "mib": 388,
+    "funsd": 0.633,
+    "sroie": 0.146,
+    "ocrbench": 0.9,
+    "ocr_exact": "62/80",
+    "synth_nz": 0.651,
+    "verdict": "holds"
+   },
+   {
+    "name": "q4_k_s (4.37bpw)",
+    "mib": 389,
+    "funsd": 0.624,
+    "sroie": 0.146,
+    "ocrbench": 0.905,
+    "ocr_exact": "62/80",
+    "synth_nz": 0.647,
+    "verdict": "holds"
+   }
+  ]
+ }
+}

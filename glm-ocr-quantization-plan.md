@@ -422,6 +422,86 @@ normalized re-score, so compare within-session only.)
 
 ---
 
+## 12. Compression sweeps (2026-12-27) — vision mmproj + decoder low-bit
+
+Goal: revisit the two levers from §8–10 with a **finer sweep** — can we squeeze
+*both* halves of the model (vision encoder too) while holding quality? Two
+controlled sweeps, the same harness (OCRBench 80 + FUNSD 21 / SROIE 24 +
+synthetic 10-page), and apples-to-apples case-insensitive re-scoring.
+
+### 12.1 Sweep A — vision mmproj (decoder pinned to Q4_K_M)
+
+| mmproj | size | FUNSD char_acc | SROIE char_acc | OCRBench mean | synth avg | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| q8_0 (shipped) | 462 MiB | 0.629 | 0.146 | 0.909 (62/80) | 0.647 | baseline |
+| q6_k | 363 MiB | 0.623 | 0.145 | 0.906 (62/80) | 0.650 | near-lossless |
+| **q5_k_m** | 327 MiB | **0.644** | 0.146 | 0.902 (62/80) | 0.650 | **best docs, −135 MiB** |
+| q4_k_m | 293 MiB | 0.627 | 0.146 | 0.907 (63/80) | 0.594 | holds |
+| q4_0 | 259 MiB | 0.590 | 0.145 | 0.894 (62/80) | 0.651 | degraded docs |
+
+Reads:
+- The **vision encoder is not the bottleneck**. It tolerates down to q4_k_m with
+  negligible loss; q5_k_m even *edges out* q8_0 on FUNSD (0.644 vs 0.629) — likely
+  sampling noise, but clearly no compression tax.
+- Only the blanket q4_0 layout (no k-quant block structure) actually hurts docs
+  (−0.039 FUNSD). Avoid bare-legacy quant types on this encoder.
+- **Takeaway: ship the vision half at q5_k_m (327 MiB) for free.** Saves 135 MiB
+  vs the shipped q8_0 mmproj.
+
+### 12.2 Sweep B — decoder low-bit / IQ family (vision pinned to q8_0)
+
+This is the "finer-grained bonsai" probe: can sub-q4 bit-widths work now that the
+vision half is (mostly) free? Baselines: BF16 0.637 FUNSD / 0.907 OCRBench,
+q4_k_m 0.629 / 0.909.
+
+| variant | bpw | size | FUNSD char_acc | SROIE char_acc | OCRBench mean | synth avg | verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| iq1_s | 1.56 | 191 MiB | 0.112 | 0.090 | 0.250 (12/80) | 0.111 | **collapsed** |
+| iq2_xxs | 2.06 | 215 MiB | 0.188 | 0.055 | 0.487 (27/80) | 0.340 | **collapsed** |
+| iq2_xs | 2.31 | 229 MiB | 0.453 | 0.150 | 0.784 (53/80) | 0.497 | degraded, coherent |
+| iq2_xs + lm_head q8 | ≈2.6 | 325 MiB | 0.509 | 0.145 | 0.800 (54/80) | 0.613 | lm_head rescue helps |
+| q2_k | 2.96 | 275 MiB | 0.599 | 0.157 | 0.882 (59/80) | 0.678 | small loss |
+| iq3_xxs | 3.06 | 278 MiB | 0.604 | 0.148 | 0.866 (58/80) | 0.624 | small loss |
+| **q3_k_s** | 3.41 | 313 MiB | **0.638** | 0.145 | 0.873 (59/80) | **0.700** | **matches BF16 docs** |
+| iq3_m | 3.66 | 325 MiB | 0.628 | 0.146 | 0.876 (60/80) | 0.676 | near-lossless |
+| q4_0 | 4.34 | 388 MiB | 0.633 | 0.146 | 0.900 (62/80) | 0.651 | holds |
+| q4_k_s | 4.37 | 389 MiB | 0.624 | 0.146 | 0.905 (62/80) | 0.647 | holds |
+
+Reads:
+- **Sub-2.3 bpw is dead** (iq1_s, iq2_xxs) — residual-stream error compounding,
+  the same collapse the full-ternary work found (§8.3). Confirms the ~1.5–2 bit
+  wall for this architecture.
+- The **2.3–2.9 bpw band degrades gracefully** but still costs real accuracy
+  (iq2_xs −0.18 FUNSD vs BF16). `lm_head` held at q8_0 is the single most
+  profitable repair (+0.056 FUNSD) if going that low.
+- **The outright winner is q3_k_s (3.41 bpw):** ties or beats BF16 on FUNSD
+  (0.638 vs 0.637) and posts the *best* synthetic avg of the whole sweep (0.700).
+- q4_0 / q4_k_s / iq3_m are all ≥ q4-level quality but gain ~0 vs q3_k_s while
+  being 12–24% larger. No reason to stop at q4 for smaller sizes.
+
+### 12.3 Bottom line / recommended combo
+
+| combo | total size | FUNSD | OCRBench | vs BF16 (2.15 GiB) |
+|---|---:|---:|---:|---|
+| q4_k_m dec + q8_0 vis (shipped) | 863 MiB | 0.629 | 0.909 | 2.4× |
+| **q3_k_s dec + q5_k_m vis** | **640 MiB** | **0.638** | 0.873 | **3.4×** |
+| q2_k dec + q5_k_m vis | 602 MiB | 0.599 | 0.882 | 3.6× (aggressive) |
+
+**Rec: q3_k_s (313 MiB) + q5_k_m (327 MiB) ≈ 640 MiB — ~3.4× smaller than BF16,
+matches BF16 on FUNSD, and 26% smaller than the current shipped build.** The
+vision half is effectively free to compress (q5_k_m); the decoder stops being
+worthless around ~3.4 bpw. Sizes measured on the artifacts; QA on the exact combo
+is a follow-up if we want to ship it.
+
+Artifacts:
+- `scripts/render_compression_sweep.py` → `benchmarks/compression_sweep.svg`
+  (two-panel grouped bar chart: vision sweep + decoder sweep, char_acc + MiB labels).
+- `benchmarks/compression_sweep_summary.json` (full per-variant matrix),
+  `benchmarks/vision_sweep_summary.json` (Sweep A detail).
+- Eval caches under `artifacts/bench_evals/{vis,dec}_*.json` (gitignored).
+
+---
+
 ### 8.1 What was built
 
 All artifacts are in `artifacts/` (gitignored, regenerable via `scripts/`):

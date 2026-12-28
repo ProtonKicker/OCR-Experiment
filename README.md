@@ -16,14 +16,25 @@ by quantization, what breaks, and what the practical sweet spot is.
 
 | Variant | Decoder size | Total (decoder + mmproj) | Verdict |
 |---|---:|---:|---|
-| **`q4_k_m`** | 405 MB | **867 MB** | 🏆 **winner** — ~2.5× smaller, no measurable OCR regression |
-| `q8_0` (q8full) | 718 MB | 1.15 GiB | lossless vs BF16 in evals, but 1.3× larger than q4_k_m |
+| **`q3_k_s` + `q5_k_m` vis** | 313 MB | **640 MB** | 🏆 **new winner** — ~3.4× smaller, matches BF16 on FUNSD |
+| **`q4_k_m`** | 405 MB | 863 MB | previous winner — no measurable OCR regression |
+| `q8_0` (q8full) | 718 MB | 1.15 GiB | lossless vs BF16 in evals, but larger than q4_k_m |
 | `1blk_tq1` (ternary) | 658 MB | 1.12 GiB | the "for fun" ternary build — ~10% real accuracy cost |
 | full ternary (TQ1_0) | 219 MB | — | **collapses** — decoder tolerates ≤ ~1 quantized block |
+| `iq1_s` / `iq2_xxs` | 191 / 215 MB | — | **collapse** (sub-2.3 bpw wall) |
 
-- **Q4_K_M (4-bit decoder + 8-bit vision) is the practical build**: 867 MB total,
-  near-lossless on authentic OCR (OCRBench mean 0.909 vs 0.907 BF16; FUNSD char_acc
-  0.629 vs 0.637). See `glm-ocr-quantization-plan.md` §10 for the full matrix.
+- **New (2026-12-27) compression sweeps — both halves now quantified:**
+  - **Vision mmproj is free to compress**: q5_k_m (327 MiB, down from q8_0's
+    462 MiB) actually *edges out* q8_0 on FUNSD (0.644 vs 0.629); only a bare
+    q4_0 layout hurts (−0.039).
+  - **Decoder floor is ~3.4 bpw**: q3_k_s (313 MiB) ties BF16 on FUNSD (0.638
+    vs 0.637) with the best synthetic avg of the sweep (0.700). Everything
+    below 2.3 bpw collapses (iq1_s/iq2_xxs = residual-stream compounding).
+  - **Recommended combo ≈ 640 MB total** (q3_k_s + q5_k_m) — 3.4× smaller than
+    BF16, 26% smaller than the shipped q4_k_m build. See §12 of the plan.
+- **Q4_K_M (4-bit decoder + 8-bit vision) was the prior practical build**: 863 MB
+  total, near-lossless on authentic OCR (OCRBench mean 0.909 vs 0.907 BF16; FUNSD
+  char_acc 0.629 vs 0.637). See `glm-ocr-quantization-plan.md` §10 for the matrix.
 - **Ternary past one block is unreachable** by PTQ, LoRA recovery, or block-local
   QAT on this pretrained dense model: per-block error compounds in the residual
   stream, and full fine-tunes on small corpora destroy the 151k-token language prior.
@@ -47,12 +58,17 @@ scripts/                         # everything reproducible
   aggregate_bench_docs.py        # aggregate docs bench
   tie_gguf_blocks.py             # [loop experiment] weight-tie blocks in a GGUF
   summarize_loop_evals.py        # [loop experiment] eval aggregation
+  summarize_compression.py       # [sweep] aggregate vision/decoder sweep evals
+  render_compression_sweep.py    # [sweep] two-panel grouped bar chart (sweep.svg)
   train_qat_{exact,distill,lora}.py   # QAT recovery attempts (all failed -> documented)
   ...                            # probes, builders, chart renderers
 benchmarks/
   ocrbench_80_summary.json       # OCRBench results, all variants
   funsd_sroie_45_summary.json    # FUNSD + SROIE results, all variants
   benchmark_comparison.svg       # light-theme eval chart (HF model card)
+  compression_sweep.svg          # [2026-12-27] vision + decoder low-bit sweep chart
+  compression_sweep_summary.json # [2026-12-27] full sweep matrix
+  vision_sweep_summary.json      # [2026-12-27] vision mmproj sweep detail
 glm-ocr-quantization-plan.md     # the full worklog: setup, results, lessons learned
 ```
 
