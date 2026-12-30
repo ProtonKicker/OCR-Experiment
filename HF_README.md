@@ -10,6 +10,11 @@ library_name: llama.cpp
 Quantized GGUF builds of `zai-org/GLM-OCR` for `llama.cpp`, plus the benchmark
 artifacts behind the main compression sweep.
 
+Companion pages:
+
+- GitHub source repo: [ProtonKicker/glm-ocr-gguf-quantizations](https://github.com/ProtonKicker/glm-ocr-gguf-quantizations)
+- Hugging Face model repo: [ProtonKicker/glm-ocr-gguf-quantizations](https://huggingface.co/ProtonKicker/glm-ocr-gguf-quantizations)
+
 If you are new here, start with one of these two pairings:
 
 | Use case | Decoder | Vision | Total size | Notes |
@@ -82,5 +87,4 @@ If you prefer the reference pairing, swap in `GLM-OCR.q8full.gguf` and
 - The base model is [`zai-org/GLM-OCR`](https://huggingface.co/zai-org/GLM-OCR).
 - License follows the upstream Apache-2.0 model license.
 - Full experiment history, scripts, and detailed tables live in the companion
-  GitHub repo: [ProtonKicker/OCR-Experiment](https://github.com/ProtonKicker/OCR-Experiment)
-
+  GitHub repo: [ProtonKicker/glm-ocr-gguf-quantizations](https://github.com/ProtonKicker/glm-ocr-gguf-quantizations)

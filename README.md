@@ -1,12 +1,14 @@
-# OCR-Experiment
+# glm-ocr-gguf-quantizations
 
 Inference-only compression experiments for
 [`zai-org/GLM-OCR`](https://huggingface.co/zai-org/GLM-OCR), focused on finding
 the smallest `llama.cpp` GGUF pairings that still behave well on real OCR
 documents.
 
-If you just want the files, use the Hugging Face repo:
-[ProtonKicker/glm-ocr-gguf-quantizations](https://huggingface.co/ProtonKicker/glm-ocr-gguf-quantizations)
+Companion pages:
+
+- Hugging Face model repo: [ProtonKicker/glm-ocr-gguf-quantizations](https://huggingface.co/ProtonKicker/glm-ocr-gguf-quantizations)
+- GitHub source repo: [ProtonKicker/glm-ocr-gguf-quantizations](https://github.com/ProtonKicker/glm-ocr-gguf-quantizations)
 
 ## Start here
 
@@ -30,7 +32,7 @@ The main newcomer takeaway is simple:
 - `scripts/`: export, quantization, evaluation, and chart-generation scripts.
 - `benchmarks/`: summarized benchmark JSON files and the SVG charts used on the
   Hugging Face page.
-- [glm-ocr-quantization-plan.md](file:///home/tovi/Documents/GitHub/OCR-Experiment/glm-ocr-quantization-plan.md):
+- [glm-ocr-quantization-plan.md](glm-ocr-quantization-plan.md):
   the full worklog, including false starts, negative results, and environment notes.
 
 The GGUF builds themselves are published on Hugging Face rather than committed
@@ -69,9 +71,9 @@ the interesting small-model frontier if you can tolerate some regression.
 
 The raw summaries behind those charts are:
 
-- [OCRBench summary](file:///home/tovi/Documents/GitHub/OCR-Experiment/benchmarks/ocrbench_80_summary.json)
-- [FUNSD + SROIE summary](file:///home/tovi/Documents/GitHub/OCR-Experiment/benchmarks/funsd_sroie_45_summary.json)
-- [Compression sweep summary](file:///home/tovi/Documents/GitHub/OCR-Experiment/benchmarks/compression_sweep_summary.json)
+- [OCRBench summary](benchmarks/ocrbench_80_summary.json)
+- [FUNSD + SROIE summary](benchmarks/funsd_sroie_45_summary.json)
+- [Compression sweep summary](benchmarks/compression_sweep_summary.json)
 
 ## Reproducing
 
@@ -94,7 +96,7 @@ python scripts/build_mixed_quant.py ...
 ```
 
 The detailed commands, environment notes, and experiment history are kept in
-[glm-ocr-quantization-plan.md](file:///home/tovi/Documents/GitHub/OCR-Experiment/glm-ocr-quantization-plan.md).
+[glm-ocr-quantization-plan.md](glm-ocr-quantization-plan.md).
 
 ## Negative results worth knowing
 
